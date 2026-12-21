@@ -1,0 +1,3542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="sticker">
+  <title>Lộ Trình Học Toán 3D &amp; Logic - Ngô Bảo An 2020</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker style palette */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --primary-soft: #fde7f4;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --secondary-soft: #efe7fa;
+      --tertiary: #0096cc;
+      --tertiary-soft: #e0f5fc;
+      --tangerine: #d96a00;
+      --tangerine-soft: #fff0db;
+      --gold: #f5b700;
+      --gold-soft: #fff7cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+      --error-soft: #fee2e2;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Fonts */
+      --font-headline: 'Be Vietnam Pro', sans-serif;
+      --font-body: 'Be Vietnam Pro', sans-serif;
+      --font-label: 'Be Vietnam Pro', sans-serif;
+
+      /* Shape */
+      --rounded: 1.25rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 6px 20px rgb(224 64 160 / 0.18);
+      --shadow-pink-deep: 0 12px 30px rgb(224 64 160 / 0.30);
+      --shadow-grape: 0 6px 20px rgb(124 82 170 / 0.18);
+      --shadow-sky: 0 6px 20px rgb(0 150 204 / 0.18);
+      --shadow-positive: 0 8px 26px rgb(21 128 61 / 0.22);
+      --shadow-positive-sm: 0 4px 14px rgb(21 128 61 / 0.18);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 3. Shared semantic & layout tokens */
+      --positive: #15803d;
+      --positive-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --focus: #c2207f;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2rem, 1.35rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 3.75rem;
+      --space-3xl: 5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Banner */
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink-deep);
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-decor-blob {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-soft);
+      top: -90px;
+      right: -70px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-decor-blob-2 {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: var(--rounded-full);
+      background: var(--secondary-soft);
+      bottom: -60px;
+      left: 35%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-copy, .hero-mascot-col {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      margin-bottom: var(--space-md);
+    }
+
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin: 0 0 var(--space-lg) 0;
+      line-height: 1.55;
+    }
+
+    .hero-nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .hero-mascot-card {
+      background: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .mascot-speech {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Key Figures / Scoreboard Strip */
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stat-card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .stat-card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .stat-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .stat-value {
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.35rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .stat-card:nth-child(3n+2) .stat-value { color: var(--on-surface); }
+    .stat-card:nth-child(3n+3) .stat-value { color: var(--secondary); }
+    .stat-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+
+    /* Section Headings */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 70ch;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--secondary);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title em {
+      font-style: normal;
+      color: var(--primary);
+    }
+    .section-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Buttons & Interactive Chips */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--primary-soft);
+      border-color: var(--primary-container);
+    }
+    .btn-soft.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .btn-grape-soft {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+    .btn-grape-soft.active {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+
+    .btn-danger-soft {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    /* Knowledge Cards */
+    .lab-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+
+    .lab-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-pink);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .lab-card:nth-child(even) {
+      box-shadow: var(--shadow-grape);
+    }
+
+    .lab-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .tag-pink { background: var(--primary-soft); color: var(--primary); }
+    .tag-grape { background: var(--secondary-soft); color: var(--secondary); }
+    .tag-sky { background: var(--tertiary-soft); color: var(--on-surface); }
+    .tag-green { background: var(--positive-soft); color: var(--positive); }
+    .tag-amber { background: var(--warning-soft); color: var(--warning); }
+
+    .lab-heading {
+      font-size: var(--subhead-size);
+      font-weight: 800;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .tip-callout {
+      background: var(--primary-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+
+    .stage-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 290px;
+      min-height: 260px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: inset 0 0 0 2px var(--outline-variant);
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: var(--space-sm);
+      right: var(--space-sm);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      box-shadow: var(--shadow-pink);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: center;
+      width: 100%;
+    }
+
+    .shape-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .fact-pill {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      text-align: center;
+    }
+    .fact-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .fact-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    /* Lab 2 projection preview */
+    .projection-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+      width: 100%;
+      margin-top: var(--space-sm);
+    }
+    .mini-grid-box {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      text-align: center;
+      box-shadow: var(--shadow-sky);
+    }
+    .mini-grid-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 28px);
+      gap: 4px;
+      justify-content: center;
+      margin: var(--space-xs) auto;
+    }
+    .grid-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--surface-container-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+    .grid-cell.filled-pink { background: var(--primary); color: var(--on-primary); }
+    .grid-cell.filled-grape { background: var(--secondary); color: var(--on-secondary); }
+    .grid-cell.filled-sky { background: var(--tertiary); color: var(--on-primary); }
+
+    /* Slider styling */
+    .slider-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Quiz Toolbar & Filters */
+    .quiz-toolbar {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Exercise Cards */
+    .quiz-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+
+    .quiz-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-pink);
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: start;
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .quiz-card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .quiz-card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+    .quiz-card.is-hidden { display: none; }
+
+    .quiz-card.answered-correct {
+      box-shadow: var(--shadow-positive);
+    }
+
+    .quiz-visual-col {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .quiz-canvas-wrap {
+      width: 100%;
+      height: 245px;
+      min-height: 220px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: inset 0 0 0 2px var(--outline-variant);
+    }
+    .quiz-canvas-wrap:active { cursor: grabbing; }
+    .quiz-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .quiz-question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .quiz-prompt {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+      line-height: 1.55;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover {
+      transform: var(--pop-scale);
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .option-btn.selected-correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+      box-shadow: var(--shadow-positive-sm);
+    }
+    .option-btn.selected-wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .option-btn.selected-correct .option-letter {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+    .option-btn.selected-wrong .option-letter {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .quiz-feedback {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .quiz-feedback.show { display: flex; }
+    .quiz-feedback.is-correct {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+    .quiz-feedback.is-wrong {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    .quiz-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      align-items: center;
+    }
+
+    .explain-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-grape);
+    }
+    .explain-box.open { display: flex; }
+    .explain-title {
+      font-weight: 800;
+      color: var(--secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Interactive 4x4 Sudoku & Number Table */
+    .number-table-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 8px;
+      justify-content: center;
+      padding: var(--space-sm);
+    }
+    .num-cell {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+    .num-cell.zero {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      box-shadow: none;
+    }
+
+    .sudoku-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 54px);
+      gap: 8px;
+      justify-content: center;
+      padding: var(--space-sm);
+    }
+    .sudoku-cell {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-bounce);
+    }
+    .sudoku-cell.fixed {
+      background: var(--surface-container-high);
+      cursor: default;
+      border-color: transparent;
+    }
+    .sudoku-cell.target-ab {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .sudoku-cell:not(.fixed):hover {
+      transform: var(--pop-scale);
+      border-color: var(--secondary);
+    }
+
+    /* Badges & Email Report Section */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .badge-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-sm);
+      opacity: 0.55;
+      filter: grayscale(0.7);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  opacity var(--dur-short) var(--ease-out),
+                  filter var(--dur-short) var(--ease-out);
+    }
+    .badge-card.unlocked {
+      opacity: 1;
+      filter: none;
+      box-shadow: var(--shadow-pink-deep);
+    }
+    .badge-card.unlocked:hover { transform: var(--lift); }
+    .badge-card-title { font-weight: 800; color: var(--on-surface); }
+    .badge-card-desc { font-size: 0.875rem; color: var(--on-surface-variant); }
+
+    .report-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-pink-deep);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .pill-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .pill-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .pill-input:focus, .pill-textarea:focus {
+      border-color: var(--primary);
+      outline: 3px solid var(--primary-soft);
+    }
+
+    .report-preview {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--on-surface);
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: inset 0 0 0 2px var(--outline-variant);
+    }
+
+    .email-status {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--positive-soft);
+      color: var(--positive);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .email-status.show { display: inline-flex; }
+
+    /* Celebration Toast */
+    .celebrate-banner {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 50;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-lg);
+      box-shadow: var(--shadow-pink-deep);
+      border: 2px solid var(--primary-container);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 800;
+      color: var(--primary);
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  opacity var(--dur-short) var(--ease-out);
+    }
+    .celebrate-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .hero-panel,
+      .lab-card,
+      .quiz-card,
+      .report-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .hero-panel, .lab-card, .quiz-card, .report-panel {
+        padding: var(--space-lg);
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .projection-compare {
+        grid-template-columns: 1fr;
+      }
+      .shape-facts {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- SECTION 1: HERO & MASCOT -->
+    <header class="hero-panel">
+      <div class="hero-decor-blob" aria-hidden="true"></div>
+      <div class="hero-decor-blob-2" aria-hidden="true"></div>
+
+      <div class="hero-copy">
+        <span class="badge-pill">
+          <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+          Bé Ngô Bảo An • Sinh năm 2020 • Chuẩn IKMC &amp; Lesson 17
+        </span>
+        <h1 class="display">Lộ Trình Học Toán <em>3D</em> &amp; Logic — Ngô Bảo An 2020</h1>
+        <p class="hero-lede">
+          Chào mừng Bảo An đến với xưởng phiêu lưu hình khối 3D màu hồng ngọt ngào! Cùng bạn Thỏ Hồng Mochi xoay khối lập phương, khám phá khối ẩn bị che khuất, gấp hộp kỳ diệu và chinh phục 10 thử thách tư duy từ Dễ đến Siêu sao IKMC nhé.
+        </p>
+        <div class="hero-nav-pills">
+          <a href="#hop-kien-thuc" class="btn btn-primary">
+            <i data-lucide="box" aria-hidden="true" width="18" height="18"></i>
+            Học cùng Mochi 3D
+          </a>
+          <a href="#luyen-tap" class="btn btn-secondary">
+            <i data-lucide="trophy" aria-hidden="true" width="18" height="18"></i>
+            Làm 10 bài tập ngay
+          </a>
+          <a href="#gui-ket-qua" class="btn btn-soft">
+            <i data-lucide="mail" aria-hidden="true" width="18" height="18"></i>
+            Gửi kết quả cho ba mẹ
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-mascot-col">
+        <div class="hero-mascot-card">
+          <!-- Cute inline SVG Mascot: Thỏ Hồng Mochi -->
+          <svg width="168" height="160" viewBox="0 0 180 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Linh vật Thỏ Hồng Mochi cầm khối lập phương 3D">
+            <!-- Soft halo -->
+            <circle cx="90" cy="92" r="72" fill="var(--primary-soft)" />
+            <!-- Left & Right Ears -->
+            <ellipse cx="62" cy="40" rx="15" ry="34" transform="rotate(-12 62 40)" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="3.5" />
+            <ellipse cx="62" cy="42" rx="8" ry="22" transform="rotate(-12 62 42)" fill="var(--primary-container)" />
+            <ellipse cx="118" cy="40" rx="15" ry="34" transform="rotate(12 118 40)" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="3.5" />
+            <ellipse cx="118" cy="42" rx="8" ry="22" transform="rotate(12 118 42)" fill="var(--primary-container)" />
+            <!-- Pink Ribbon on right ear -->
+            <circle cx="127" cy="56" r="6" fill="var(--primary)" />
+            <path d="M127 56 L142 48 L139 62 Z" fill="var(--primary)" />
+            <path d="M127 56 L118 46 L116 59 Z" fill="var(--primary)" />
+            <!-- Head -->
+            <ellipse cx="90" cy="95" rx="46" ry="38" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="3.5" />
+            <!-- Rosy cheeks -->
+            <ellipse cx="60" cy="102" rx="8" ry="5" fill="var(--primary-container)" />
+            <ellipse cx="120" cy="102" rx="8" ry="5" fill="var(--primary-container)" />
+            <!-- Sparkle eyes -->
+            <circle cx="72" cy="90" r="5.5" fill="var(--on-surface)" />
+            <circle cx="70" cy="88" r="2" fill="var(--surface-container-low)" />
+            <circle cx="108" cy="90" r="5.5" fill="var(--on-surface)" />
+            <circle cx="106" cy="88" r="2" fill="var(--surface-container-low)" />
+            <!-- Nose & smile -->
+            <ellipse cx="90" cy="97" rx="4" ry="3" fill="var(--primary)" />
+            <path d="M83 103 Q90 109 97 103" stroke="var(--on-surface)" stroke-width="3" stroke-linecap="round" />
+            <!-- Cute 3D Pink Cube held in front -->
+            <polygon points="90,116 116,128 90,140 64,128" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="64,128 90,140 90,164 64,152" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="116,128 90,140 90,164 116,152" fill="var(--secondary)" stroke="var(--on-surface)" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- Little paws -->
+            <circle cx="62" cy="136" r="8" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="3" />
+            <circle cx="118" cy="136" r="8" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="3" />
+          </svg>
+          <div class="mascot-speech" id="mochi-speech">
+            Bảo An ơi! Kéo tay xoay thử mọi khối 3D nhé, càng chơi càng thông minh đó!
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIVE ACHIEVEMENT SCOREBOARD -->
+    <section aria-label="Bảng thành tích của bé Bảo An">
+      <div class="scoreboard-grid">
+        <div class="stat-card">
+          <span class="stat-label">
+            <i data-lucide="check-circle-2" aria-hidden="true" width="16" height="16"></i>
+            Số câu đúng
+          </span>
+          <div class="stat-value" id="stat-correct">0 / 10</div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progress-bar-wrap">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">
+            <i data-lucide="star" aria-hidden="true" width="16" height="16"></i>
+            Ngôi sao hồng
+          </span>
+          <div class="stat-value" id="stat-stars">0 sao</div>
+          <div class="stat-caption">Mỗi câu đúng tặng Bảo An +1 ngôi sao hồng</div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-label">
+            <i data-lucide="award" aria-hidden="true" width="16" height="16"></i>
+            Huy hiệu đạt được
+          </span>
+          <div class="stat-value" id="stat-badges">0 / 4</div>
+          <div class="stat-caption" id="stat-rank-text">Cấp bậc: Bé Tập Sự 3D</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HỘP KIẾN THỨC & MẸO TRỰC QUAN 3D -->
+    <section id="hop-kien-thuc" class="section-block">
+      <div class="section-header">
+        <span class="kicker">Phần 1 • Hộp kiến thức &amp; mẹo trực quan 3D</span>
+        <h2 class="section-title">Khám phá 4 bí kíp nhìn hình <em>3D</em> cùng Bảo An</h2>
+        <p class="section-desc">
+          Trước khi vào đấu trường bài tập, Bảo An hãy chạm và xoay thử 4 phòng thí nghiệm 3D bên dưới để nắm chắc bí quyết đếm mặt, đổi góc nhìn, soi khối ẩn và gấp hộp lập phương nhé.
+        </p>
+      </div>
+
+      <div class="lab-stack">
+        <!-- LAB 1: 6 KHỐI 3D -->
+        <article class="lab-card" id="lab-1">
+          <div>
+            <div class="lab-title-row">
+              <span class="tag-pill tag-pink">Bí kíp 1 • Nhận diện khối 3D</span>
+              <span class="tag-pill tag-grape">Lesson 7</span>
+            </div>
+            <h3 class="lab-heading" id="lab1-shape-name">Khối lập phương (Cube)</h3>
+            <p id="lab1-shape-desc">
+              Có 6 mặt đều là hình vuông bằng nhau, 12 cạnh bằng nhau và 8 đỉnh. Bé thường gặp ở quân xúc xắc hoặc khối Rubik màu sắc!
+            </p>
+
+            <div class="shape-facts">
+              <div class="fact-pill">
+                <div class="fact-num" id="lab1-faces">6</div>
+                <div class="fact-name">Số mặt (F)</div>
+              </div>
+              <div class="fact-pill">
+                <div class="fact-num" id="lab1-edges">12</div>
+                <div class="fact-name">Số cạnh (E)</div>
+              </div>
+              <div class="fact-pill">
+                <div class="fact-num" id="lab1-vertices">8</div>
+                <div class="fact-name">Số đỉnh (V)</div>
+              </div>
+            </div>
+
+            <div class="tip-callout">
+              <i data-lucide="lightbulb" aria-hidden="true" width="20" height="20" style="flex-shrink:0;color:var(--primary);"></i>
+              <div id="lab1-euler-note">
+                <strong>Công thức Euler kỳ diệu (khối đa diện):</strong> Mặt (6) + Đỉnh (8) = Cạnh (12) + 2. Đồ vật thật: Quân xúc xắc, hộp quà vuông!
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-box">
+            <div class="canvas-wrap" id="lab1-canvas-wrap">
+              <canvas id="lab1-canvas" aria-label="Mô hình khối 3D tương tác"></canvas>
+              <div class="drag-hint">
+                <i data-lucide="move-3d" aria-hidden="true" width="14" height="14"></i>
+                Kéo để xoay 360°
+              </div>
+            </div>
+            <div class="controls-row" id="lab1-shape-btns">
+              <button type="button" class="btn btn-soft active" onclick="selectLab1Shape('cube', this)">Lập phương</button>
+              <button type="button" class="btn btn-soft" onclick="selectLab1Shape('cuboid', this)">Hộp chữ nhật</button>
+              <button type="button" class="btn btn-soft" onclick="selectLab1Shape('cylinder', this)">Khối trụ</button>
+              <button type="button" class="btn btn-soft" onclick="selectLab1Shape('sphere', this)">Khối cầu</button>
+              <button type="button" class="btn btn-soft" onclick="selectLab1Shape('cone', this)">Khối nón</button>
+              <button type="button" class="btn btn-soft" onclick="selectLab1Shape('pyramid', this)">Khối chóp</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- LAB 2: 4 GÓC NHÌN -->
+        <article class="lab-card" id="lab-2">
+          <div>
+            <div class="lab-title-row">
+              <span class="tag-pill tag-sky">Bí kíp 2 • 4 Góc nhìn kỳ ảo</span>
+              <span class="tag-pill tag-grape">Lesson 17</span>
+            </div>
+            <h3 class="lab-heading">Nhìn từ TRƯỚC, TRÊN, TRÁI và PHẢI khác nhau thế nào?</h3>
+            <p>
+              Một cụm khối xếp chồng có thể tạo ra hình dáng hoàn toàn khác khi Bảo An đi vòng quanh để quan sát. Đặc biệt khi nhìn thẳng từ <strong>TRÊN</strong> xuống, mọi tháp cao hay thấp đều chỉ thấy thành 1 ô vuông nền!
+            </p>
+
+            <div class="projection-compare">
+              <div class="mini-grid-box">
+                <div class="mini-grid-title">Nhìn từ TRÊN xuống (Giữ phía TRƯỚC ở dưới)</div>
+                <div class="grid-3x3" aria-label="Sơ đồ nhìn từ trên xuống">
+                  <div class="grid-cell filled-grape">2</div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell filled-pink">3</div>
+                  <div class="grid-cell filled-sky">1</div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell filled-pink">1</div>
+                  <div class="grid-cell filled-grape">1</div>
+                </div>
+              </div>
+              <div class="mini-grid-box">
+                <div class="mini-grid-title">Nhìn từ TRƯỚC vào (Độ cao từng cột)</div>
+                <div class="grid-3x3" aria-label="Sơ đồ nhìn từ trước">
+                  <div class="grid-cell filled-pink"></div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell filled-pink"></div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell"></div>
+                  <div class="grid-cell filled-pink"></div>
+                  <div class="grid-cell filled-sky"></div>
+                  <div class="grid-cell filled-grape"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tip-callout">
+              <i data-lucide="eye" aria-hidden="true" width="20" height="20" style="flex-shrink:0;color:var(--primary);"></i>
+              <div>
+                <strong>Mẹo của Mochi:</strong> Hãy chú ý chữ <strong>TRƯỚC</strong> luôn làm chuẩn! Nhấn các nút góc nhìn bên cạnh để xem camera bay thẳng đến góc đó nhé.
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-box">
+            <div class="canvas-wrap" id="lab2-canvas-wrap">
+              <canvas id="lab2-canvas" aria-label="Mô hình đổi góc nhìn 3D"></canvas>
+              <div class="drag-hint" id="lab2-angle-badge">Góc 3D tự do</div>
+            </div>
+            <div class="controls-row" id="lab2-view-btns">
+              <button type="button" class="btn btn-soft active" onclick="setLab2View('iso', this)">3D Tự do</button>
+              <button type="button" class="btn btn-soft" onclick="setLab2View('front', this)">Từ TRƯỚC</button>
+              <button type="button" class="btn btn-soft" onclick="setLab2View('top', this)">Từ TRÊN</button>
+              <button type="button" class="btn btn-soft" onclick="setLab2View('left', this)">Từ TRÁI</button>
+              <button type="button" class="btn btn-soft" onclick="setLab2View('right', this)">Từ PHẢI</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- LAB 3: ĐẾM KHỐI ẨN & XẾP TẦNG -->
+        <article class="lab-card" id="lab-3">
+          <div>
+            <div class="lab-title-row">
+              <span class="tag-pill tag-pink">Bí kíp 3 • Soi khối bị che khuất</span>
+              <span class="tag-pill tag-grape">IKMC &amp; Ôn tập</span>
+            </div>
+            <h3 class="lab-heading">Đừng quên những khối lập phương đang trốn bên dưới!</h3>
+            <p>
+              Khi các khối xếp thành bậc thang, mắt thường chỉ nhìn thấy các khối phía ngoài. Nhưng muốn khối tầng trên đứng vững được thì <strong>bắt buộc phải có khối ở dưới đỡ nó</strong>!
+            </p>
+            <div class="shape-facts">
+              <div class="fact-pill">
+                <div class="fact-num">6</div>
+                <div class="fact-name">Tầng 1 (Đáy)</div>
+              </div>
+              <div class="fact-pill">
+                <div class="fact-num">3</div>
+                <div class="fact-name">Tầng 2 (Giữa)</div>
+              </div>
+              <div class="fact-pill">
+                <div class="fact-num">1</div>
+                <div class="fact-name">Tầng 3 (Đỉnh)</div>
+              </div>
+            </div>
+            <div class="tip-callout">
+              <i data-lucide="layers" aria-hidden="true" width="20" height="20" style="flex-shrink:0;color:var(--primary);"></i>
+              <div>
+                <strong>Kỹ thuật đếm siêu chuẩn:</strong> Đếm theo từng tầng từ trên xuống hoặc từng cột từ sau ra trước: <strong>6 + 3 + 1 = 10 khối</strong>. Bật nút <strong>X-Ray</strong> để nhìn xuyên qua lớp ngoài tìm 4 khối đang trốn nhé!
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-box">
+            <div class="canvas-wrap" id="lab3-canvas-wrap">
+              <canvas id="lab3-canvas" aria-label="Mô hình đếm khối ẩn X-Ray"></canvas>
+              <div class="drag-hint" id="lab3-count-badge">Tổng: 10 khối (4 khối ẩn)</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-primary" id="lab3-xray-btn" onclick="toggleLab3Xray()">
+                <i data-lucide="scan-eye" aria-hidden="true" width="16" height="16"></i>
+                Bật chế độ X-Ray
+              </button>
+              <button type="button" class="btn btn-soft active" onclick="setLab3Layer(0, this)">Cả 3 tầng</button>
+              <button type="button" class="btn btn-soft" onclick="setLab3Layer(1, this)">Chỉ Tầng 1 (6)</button>
+              <button type="button" class="btn btn-soft" onclick="setLab3Layer(2, this)">Chỉ Tầng 2 (3)</button>
+              <button type="button" class="btn btn-soft" onclick="setLab3Layer(3, this)">Chỉ Tầng 3 (1)</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- LAB 4: GẤP HỘP & MẶT ĐỐI DIỆN -->
+        <article class="lab-card" id="lab-4">
+          <div>
+            <div class="lab-title-row">
+              <span class="tag-pill tag-grape">Bí kíp 4 • Gấp hộp &amp; Xúc xắc</span>
+              <span class="tag-pill tag-pink">Lesson 17</span>
+            </div>
+            <h3 class="lab-heading">Quy luật "Cách 1 ô" khi gấp hình và mặt đối diện xúc xắc</h3>
+            <p>
+              Trên hình trải phẳng chữ thập gồm 6 ô <strong>A, B, C, D, E, F</strong>: nếu chọn mặt <strong>B</strong> làm đáy, ta gấp 4 cánh xung quanh lên làm 4 bức tường và nắp <strong>D</strong> đậy lên trên cùng!
+            </p>
+            <div class="tip-callout">
+              <i data-lucide="package-open" aria-hidden="true" width="20" height="20" style="flex-shrink:0;color:var(--primary);"></i>
+              <div>
+                <strong>Hai quy tắc vàng:</strong><br>
+                1. Trên cùng một hàng/cột của hình trải: hai mặt <strong>cách nhau đúng 1 ô</strong> sẽ đối diện nhau (<strong>A ↔ C</strong>, <strong>B ↔ D</strong>, và hai tai bên <strong>E ↔ F</strong>).<br>
+                2. Trên khối xúc xắc xoay nhiều góc: một mặt nằm cạnh 4 mặt nào thì mặt thứ 5 còn lại chính là <strong>mặt đối diện</strong>!
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-box">
+            <div class="canvas-wrap" id="lab4-canvas-wrap">
+              <canvas id="lab4-canvas" aria-label="Mô hình gấp hộp lập phương 3D"></canvas>
+              <div class="drag-hint" id="lab4-fold-badge">Góc gấp: 35°</div>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="lab4-fold-slider">Kéo để gấp hình phẳng thành hộp 3D</label>
+                <span id="lab4-fold-pct">39%</span>
+              </div>
+              <input type="range" id="lab4-fold-slider" min="0" max="90" value="35" oninput="setLab4FoldAngle(this.value)">
+            </div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn-primary" onclick="animateLab4Fold()">
+                <i data-lucide="play" aria-hidden="true" width="16" height="16"></i>
+                Gấp / Mở tự động
+              </button>
+              <button type="button" class="btn btn-grape-soft" onclick="highlightLab4Pair('AC', this)">Cặp A ↔ C</button>
+              <button type="button" class="btn btn-grape-soft" onclick="highlightLab4Pair('BD', this)">Cặp B ↔ D</button>
+              <button type="button" class="btn btn-grape-soft" onclick="highlightLab4Pair('EF', this)">Cặp E ↔ F</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ĐẤU TRƯỜNG BÀI TẬP 3D & LOGIC -->
+    <section id="luyen-tap" class="section-block">
+      <div class="section-header">
+        <span class="kicker">Phần 2 • Hệ thống bài tập luyện tập 3D &amp; Logic</span>
+        <h2 class="section-title">Chinh phục 10 thử thách từ <em>Dễ</em> đến <em>Siêu sao IKMC</em></h2>
+        <p class="section-desc">
+          Bảo An chọn đáp án đúng cho từng bài nhé! Hệ thống sẽ chấm điểm tức thì, tặng ngôi sao hồng và mở khóa lời giải thích trực quan ngay trên mô hình 3D.
+        </p>
+      </div>
+
+      <div class="quiz-toolbar">
+        <div class="filter-group" role="group" aria-label="Lọc bài tập theo cấp độ">
+          <button type="button" class="btn btn-soft active" onclick="filterQuizzes('all', this)">Tất cả (10)</button>
+          <button type="button" class="btn btn-soft" onclick="filterQuizzes('easy', this)">Dễ — Khởi động (3)</button>
+          <button type="button" class="btn btn-soft" onclick="filterQuizzes('medium', this)">Trung bình — Khám phá (3)</button>
+          <button type="button" class="btn btn-soft" onclick="filterQuizzes('hard', this)">Nâng cao — Siêu sao IKMC (4)</button>
+        </div>
+
+        <button type="button" class="btn btn-danger-soft" id="reset-all-btn" onclick="handleResetAll(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
+          Làm lại toàn bộ bài
+        </button>
+      </div>
+
+      <div class="quiz-list" id="quiz-list-container">
+        <!-- Bài 1 -->
+        <article class="quiz-card" id="quiz-card-1" data-level="easy">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q1-canvas-wrap">
+              <canvas id="q1-canvas" aria-label="Khối nón 3D câu 1"></canvas>
+              <div class="drag-hint">Kéo xoay hình</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(1)">Góc mặc định</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-green">Câu 1 • Dễ</span>
+              <span class="tag-pill tag-grape">Lesson 7 — Khối 3D</span>
+            </div>
+            <p class="quiz-prompt">
+              Chiếc nón lá Việt Nam và vỏ kem ốc quế giống hình khối 3D nào ở bên cạnh? Khối này có mấy mặt đáy phẳng?
+            </p>
+            <div class="options-grid" id="q1-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(1, 'A')">
+                <span class="option-letter">A</span> Khối trụ — 2 mặt đáy phẳng
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(1, 'B')">
+                <span class="option-letter">B</span> Khối nón — 1 mặt đáy hình tròn
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(1, 'C')">
+                <span class="option-letter">C</span> Khối cầu — 0 mặt đáy phẳng
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(1, 'D')">
+                <span class="option-letter">D</span> Khối chóp — 1 mặt đáy hình vuông
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q1-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(1)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q1-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Khối <strong>nón (Cone)</strong> có <strong>1 mặt đáy phẳng là hình tròn</strong> và thu nhọn lại tại <strong>1 đỉnh</strong> ở phía trên, giống hệt chiếc nón lá hoặc vỏ kem ốc quế!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 2 -->
+        <article class="quiz-card" id="quiz-card-2" data-level="easy">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q2-canvas-wrap">
+              <canvas id="q2-canvas" aria-label="Cụm khối lập phương 2 hàng 3 cột câu 2"></canvas>
+              <div class="drag-hint">Kéo xoay xem hàng sau</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(2)">Tách hàng X-Ray</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(2)">Góc mặc định</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-green">Câu 2 • Dễ</span>
+              <span class="tag-pill tag-grape">Lesson 17 — Bài 1</span>
+            </div>
+            <p class="quiz-prompt">
+              Khối xếp hình dưới đây có 2 hàng, mỗi hàng 3 cột. Ba cột ở hàng trước đều cao 1 khối; ba cột ở hàng sau cao lần lượt là 2, 3 và 2 khối. Có tất cả bao nhiêu khối lập phương nhỏ?
+            </p>
+            <div class="options-grid" id="q2-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(2, 'A')">
+                <span class="option-letter">A</span> 9 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(2, 'B')">
+                <span class="option-letter">B</span> 10 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(2, 'C')">
+                <span class="option-letter">C</span> 11 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(2, 'D')">
+                <span class="option-letter">D</span> 12 khối
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q2-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(2)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q2-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Ta cộng từng hàng:<br>
+                • Hàng trước: 1 + 1 + 1 = <strong>3 khối</strong>.<br>
+                • Hàng sau (có khối bị hàng trước che chân): 2 + 3 + 2 = <strong>7 khối</strong>.<br>
+                Tổng cộng: 3 + 7 = <strong>10 khối</strong>! Bảo An bấm nút "Tách hàng X-Ray" để nhìn rõ cả 7 khối hàng sau nhé.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 3 -->
+        <article class="quiz-card" id="quiz-card-3" data-level="easy">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q3-canvas-wrap">
+              <canvas id="q3-canvas" aria-label="Khối 3D nhìn từ trên xuống câu 3"></canvas>
+              <div class="drag-hint">Kéo xoay hoặc nhìn từ TRÊN</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(3)">Nhìn thẳng từ TRÊN</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(3)">Góc mặc định</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-green">Câu 3 • Dễ</span>
+              <span class="tag-pill tag-grape">Lesson 17 — Bài 2</span>
+            </div>
+            <p class="quiz-prompt">
+              Nhìn thẳng từ TRÊN xuống khối 3D bên cạnh (giữ nguyên cạnh TRƯỚC ở phía dưới sơ đồ), các ô nền có khối sẽ tạo thành hình nào?
+            </p>
+            <div class="options-grid" id="q3-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(3, 'A')">
+                <span class="option-letter">A</span>
+                <svg width="56" height="56" viewBox="0 0 60 60" aria-label="Sơ đồ A">
+                  <rect x="2" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="2" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="42" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="2" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="22" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="2" y="42" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="22" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                </svg>
+                <span>Hình A</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(3, 'B')">
+                <span class="option-letter">B</span>
+                <svg width="56" height="56" viewBox="0 0 60 60" aria-label="Sơ đồ B">
+                  <rect x="2" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="2" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="2" y="22" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="22" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="2" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="42" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="42" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                </svg>
+                <span>Hình B</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(3, 'C')">
+                <span class="option-letter">C</span>
+                <svg width="56" height="56" viewBox="0 0 60 60" aria-label="Sơ đồ C">
+                  <rect x="2" y="2" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="22" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="2" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="22" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="42" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="2" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="42" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                </svg>
+                <span>Hình C</span>
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(3, 'D')">
+                <span class="option-letter">D</span>
+                <svg width="56" height="56" viewBox="0 0 60 60" aria-label="Sơ đồ D">
+                  <rect x="2" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="2" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="42" y="2" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="2" y="22" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="22" y="22" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="42" y="22" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="2" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                  <rect x="22" y="42" width="16" height="16" rx="3" fill="var(--surface-container-high)" />
+                  <rect x="42" y="42" width="16" height="16" rx="3" fill="var(--primary)" />
+                </svg>
+                <span>Hình D</span>
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q3-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(3)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q3-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Khi nhìn từ trên xuống: hàng sau có khối ở ô <strong>trái và phải</strong>; hàng giữa có khối ở ô <strong>trái và giữa</strong>; hàng trước có khối ở ô <strong>giữa và phải</strong>. Khớp hoàn toàn với <strong>Hình A</strong>!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 4 -->
+        <article class="quiz-card" id="quiz-card-4" data-level="medium">
+          <div class="quiz-visual-col">
+            <div class="number-table-3x3" aria-label="Bảng số lượng khối trên từng ô">
+              <div class="num-cell">2</div>
+              <div class="num-cell zero">0</div>
+              <div class="num-cell">1</div>
+              <div class="num-cell">3</div>
+              <div class="num-cell">1</div>
+              <div class="num-cell">2</div>
+              <div class="num-cell">1</div>
+              <div class="num-cell">2</div>
+              <div class="num-cell">1</div>
+            </div>
+            <div class="quiz-canvas-wrap" id="q4-canvas-wrap">
+              <canvas id="q4-canvas" aria-label="Mô hình 3D dựng từ bảng số câu 4"></canvas>
+              <div class="drag-hint" id="q4-hint">Bấm "Dựng hình 3D" ở giải thích</div>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-grape">Câu 4 • Trung bình</span>
+              <span class="tag-pill tag-pink">Lesson 17 — Bài 3</span>
+            </div>
+            <p class="quiz-prompt">
+              Mỗi số trong bảng 3 × 3 bên cạnh ghi số khối lập phương xếp trên ô đó; số 0 nghĩa là ô trống. Cần tất cả bao nhiêu khối để xếp đúng bảng này?
+            </p>
+            <div class="options-grid" id="q4-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(4, 'A')">
+                <span class="option-letter">A</span> 12 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(4, 'B')">
+                <span class="option-letter">B</span> 13 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(4, 'C')">
+                <span class="option-letter">C</span> 14 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(4, 'D')">
+                <span class="option-letter">D</span> 15 khối
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q4-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(4)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q4-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Ta cộng các số theo từng hàng:<br>
+                • Hàng 1: 2 + 0 + 1 = <strong>3</strong><br>
+                • Hàng 2: 3 + 1 + 2 = <strong>6</strong><br>
+                • Hàng 3: 1 + 2 + 1 = <strong>4</strong><br>
+                Tổng cộng: 3 + 6 + 4 = <strong>13 khối</strong>! Mô hình 3D tương ứng đã hiện ra ở bên trái rồi đó!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 5 -->
+        <article class="quiz-card" id="quiz-card-5" data-level="medium">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q5-canvas-wrap">
+              <canvas id="q5-canvas" aria-label="Tháp bậc thang có khối ẩn câu 5"></canvas>
+              <div class="drag-hint">Kéo xoay để soi đáy tháp</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(5)">Soi khối ẩn (X-Ray)</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(5)">Góc mặc định</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-grape">Câu 5 • Trung bình</span>
+              <span class="tag-pill tag-pink">Phiếu Ôn Tập — Bài 9</span>
+            </div>
+            <p class="quiz-prompt">
+              Bé hãy đếm xem hình tháp bậc thang 3 tầng bên cạnh có tất cả bao nhiêu khối lập phương nhỏ (nhớ tính cả các khối bị che khuất ở góc trong nhé)?
+            </p>
+            <div class="options-grid" id="q5-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(5, 'A')">
+                <span class="option-letter">A</span> 6 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(5, 'B')">
+                <span class="option-letter">B</span> 8 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(5, 'C')">
+                <span class="option-letter">C</span> 9 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(5, 'D')">
+                <span class="option-letter">D</span> 10 khối
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q5-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(5)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q5-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Nhìn bên ngoài chỉ thấy 6 mặt khối, nhưng có <strong>4 khối trốn ở bên dưới</strong> để đỡ các tầng trên! Đếm theo tầng:<br>
+                • Tầng đỉnh: <strong>1 khối</strong><br>
+                • Tầng giữa: <strong>3 khối</strong><br>
+                • Tầng đáy: <strong>6 khối</strong><br>
+                Tổng: 1 + 3 + 6 = <strong>10 khối</strong>!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 6 -->
+        <article class="quiz-card" id="quiz-card-6" data-level="medium">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q6-canvas-wrap">
+              <canvas id="q6-canvas" aria-label="Hình trải hộp lập phương chữ thập câu 6"></canvas>
+              <div class="drag-hint">Kéo để xoay lưới gấp</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(6)">Gấp thử thành hộp</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(6)">Mở phẳng lại</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-grape">Câu 6 • Trung bình</span>
+              <span class="tag-pill tag-pink">Lesson 17 — Bài 11</span>
+            </div>
+            <p class="quiz-prompt">
+              Gấp hình chữ thập bên cạnh (chữ cái A, B, C, D, E, F nằm ở mặt ngoài) thành một hộp lập phương kín. Hỏi mặt nào đối diện với mặt <strong>C</strong>?
+            </p>
+            <div class="options-grid" id="q6-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(6, 'A')">
+                <span class="option-letter">A</span> Mặt A
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(6, 'B')">
+                <span class="option-letter">B</span> Mặt B
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(6, 'C')">
+                <span class="option-letter">C</span> Mặt D
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(6, 'D')">
+                <span class="option-letter">D</span> Mặt E
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q6-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(6)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q6-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Trên hàng dọc <strong>A – B – C – D</strong>, hai mặt cách nhau đúng 1 ô sẽ đối diện nhau khi gấp hộp! Mặt <strong>A</strong> và mặt <strong>C</strong> cách nhau mặt B nên đối diện nhau. (Còn B đối diện D, E đối diện F). Bấm nút "Gấp thử thành hộp" để kiểm chứng ngay!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 7 -->
+        <article class="quiz-card" id="quiz-card-7" data-level="hard">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q7-canvas-wrap">
+              <canvas id="q7-canvas" aria-label="Khối lập phương 3x3x3 sơn 5 mặt IKMC câu 7"></canvas>
+              <div class="drag-hint">Kéo xoay xem mặt đáy trắng</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(7)">Sáng 4 khối góc</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(7)">Góc mặc định</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-pink">Câu 7 • Nâng cao IKMC</span>
+              <span class="tag-pill tag-grape">IKMC 2010 — Bài 17.9</span>
+            </div>
+            <p class="quiz-prompt">
+              Một khối lập phương lớn 3 × 3 × 3 được ghép từ 27 khối nhỏ. Người ta sơn màu hồng 5 mặt ngoài của khối lớn (chỉ trừ mặt đáy để trắng không sơn). Có bao nhiêu khối nhỏ có <strong>đúng 3 mặt</strong> được sơn hồng?
+            </p>
+            <div class="options-grid" id="q7-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(7, 'A')">
+                <span class="option-letter">A</span> 4 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(7, 'B')">
+                <span class="option-letter">B</span> 8 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(7, 'C')">
+                <span class="option-letter">C</span> 12 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(7, 'D')">
+                <span class="option-letter">D</span> 16 khối
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q7-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(7)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q7-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Chỉ những khối nằm ở <strong>đỉnh góc</strong> mới chạm tới 3 mặt ngoài. Khối 3×3×3 có 8 góc tất cả, nhưng <strong>4 góc ở mặt đáy không được sơn đáy</strong> nên chỉ bị sơn 2 mặt. Chỉ có đúng <strong>4 góc ở tầng trên cùng</strong> có 3 mặt sơn hồng!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 8 -->
+        <article class="quiz-card" id="quiz-card-8" data-level="hard">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q8-canvas-wrap">
+              <canvas id="q8-canvas" aria-label="Che kín khối lập phương màu vàng câu 8"></canvas>
+              <div class="drag-hint">Kéo xoay xem 6 khối xanh</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(8)">Hiện khung 3×3×3</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(8)">Góc mặc định</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-pink">Câu 8 • Nâng cao IKMC</span>
+              <span class="tag-pill tag-grape">Lesson 17 — Bài 7</span>
+            </div>
+            <p class="quiz-prompt">
+              Để xếp thành khối lập phương lớn 3 × 3 × 3 (gồm 27 khối) che kín khối lập phương vàng nằm chính giữa, người ta đã đặt sẵn 6 khối xanh dương vào 6 mặt của khối vàng như hình. Cần thêm ít nhất bao nhiêu khối xanh dương nữa?
+            </p>
+            <div class="options-grid" id="q8-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(8, 'A')">
+                <span class="option-letter">A</span> 11 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(8, 'B')">
+                <span class="option-letter">B</span> 12 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(8, 'C')">
+                <span class="option-letter">C</span> 20 khối
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(8, 'D')">
+                <span class="option-letter">D</span> 21 khối
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q8-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(8)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q8-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                Khối lập phương lớn 3 × 3 × 3 có tổng cộng 27 khối nhỏ. Trong hình đã có <strong>1 khối vàng ở tâm</strong> và <strong>6 khối xanh</strong> ở 6 mặt (tổng là 7 khối). Vậy cần thêm: 27 − 7 = <strong>20 khối</strong> màu xanh nữa!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 9 -->
+        <article class="quiz-card" id="quiz-card-9" data-level="hard">
+          <div class="quiz-visual-col">
+            <div class="quiz-canvas-wrap" id="q9-canvas-wrap">
+              <canvas id="q9-canvas" aria-label="Ba góc xoay của khối xúc xắc số 1 đến 6 câu 9"></canvas>
+              <div class="drag-hint">3 góc nhìn của cùng 1 khối</div>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-soft" onclick="triggerQuizHelper(9)">Đánh dấu mặt kề với 1</button>
+              <button type="button" class="btn btn-soft" onclick="resetQuizCamera(9)">Hiển thị bình thường</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-pink">Câu 9 • Nâng cao IKMC</span>
+              <span class="tag-pill tag-grape">Lesson 17 — Bài 9</span>
+            </div>
+            <p class="quiz-prompt">
+              Sáu mặt của cùng một khối ghi các số 1, 2, 3, 4, 5, 6, mỗi số đúng một lần. Ba hình bên cạnh là ba lần xoay cùng một khối đó (Hình 1: 1-2-3; Hình 2: 1-5-4; Hình 3: 6-2-4). Mặt số <strong>1</strong> đối diện với mặt số nào?
+            </p>
+            <div class="options-grid" id="q9-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(9, 'A')">
+                <span class="option-letter">A</span> Mặt số 4
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(9, 'B')">
+                <span class="option-letter">B</span> Mặt số 5
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(9, 'C')">
+                <span class="option-letter">C</span> Mặt số 6
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(9, 'D')">
+                <span class="option-letter">D</span> Mặt số 2
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q9-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(9)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q9-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                • Từ Hình 1, mặt <strong>1</strong> chạm cạnh với mặt <strong>2</strong> và <strong>3</strong>.<br>
+                • Từ Hình 2, mặt <strong>1</strong> lại chạm cạnh với mặt <strong>4</strong> và <strong>5</strong>.<br>
+                Một khối chỉ có 6 mặt; mặt 1 đã nằm kề cả 4 số (2, 3, 4, 5) nên số duy nhất còn lại là <strong>6</strong> chính là mặt đối diện với mặt 1!
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bài 10 -->
+        <article class="quiz-card" id="quiz-card-10" data-level="hard">
+          <div class="quiz-visual-col">
+            <div class="sudoku-grid" id="sudoku-grid" aria-label="Bảng Sudoku 4x4 điền số từ 1 đến 4">
+              <!-- Row 1 -->
+              <div class="sudoku-cell fixed">4</div>
+              <button type="button" class="sudoku-cell" data-r="0" data-c="1" onclick="cycleSudokuCell(this)" aria-label="Hàng 1 cột 2"></button>
+              <button type="button" class="sudoku-cell target-ab" data-r="0" data-c="2" data-label="A" onclick="cycleSudokuCell(this)" aria-label="Ô A hàng 1 cột 3">A</button>
+              <div class="sudoku-cell fixed">1</div>
+              <!-- Row 2 -->
+              <button type="button" class="sudoku-cell" data-r="1" data-c="0" onclick="cycleSudokuCell(this)" aria-label="Hàng 2 cột 1"></button>
+              <div class="sudoku-cell fixed">1</div>
+              <div class="sudoku-cell fixed">4</div>
+              <button type="button" class="sudoku-cell" data-r="1" data-c="3" onclick="cycleSudokuCell(this)" aria-label="Hàng 2 cột 4"></button>
+              <!-- Row 3 -->
+              <div class="sudoku-cell fixed">2</div>
+              <button type="button" class="sudoku-cell" data-r="2" data-c="1" onclick="cycleSudokuCell(this)" aria-label="Hàng 3 cột 2"></button>
+              <button type="button" class="sudoku-cell" data-r="2" data-c="2" onclick="cycleSudokuCell(this)" aria-label="Hàng 3 cột 3"></button>
+              <div class="sudoku-cell fixed">3</div>
+              <!-- Row 4 -->
+              <div class="sudoku-cell fixed">1</div>
+              <div class="sudoku-cell fixed">3</div>
+              <div class="sudoku-cell fixed">2</div>
+              <button type="button" class="sudoku-cell target-ab" data-r="3" data-c="3" data-label="B" onclick="cycleSudokuCell(this)" aria-label="Ô B hàng 4 cột 4">B</button>
+            </div>
+            <div class="controls-row">
+              <span class="tag-pill tag-sky">Nhấn vào ô trống để điền thử 1–4</span>
+              <button type="button" class="btn btn-soft" onclick="resetSudokuBoard()">Xóa nháp bảng</button>
+            </div>
+          </div>
+          <div>
+            <div class="quiz-question-meta">
+              <span class="tag-pill tag-pink">Câu 10 • Nâng cao IKMC</span>
+              <span class="tag-pill tag-grape">Lesson 17 — Bài 8</span>
+            </div>
+            <p class="quiz-prompt">
+              Điền các số 1, 2, 3, 4 vào bảng 4 × 4 bên cạnh sao cho mỗi số xuất hiện đúng một lần trong mỗi hàng và mỗi cột. Bé hãy tính tổng <strong>A + B</strong>!
+            </p>
+            <div class="options-grid" id="q10-options">
+              <button type="button" class="option-btn" data-opt="A" onclick="answerQuiz(10, 'A')">
+                <span class="option-letter">A</span> 5
+              </button>
+              <button type="button" class="option-btn" data-opt="B" onclick="answerQuiz(10, 'B')">
+                <span class="option-letter">B</span> 6
+              </button>
+              <button type="button" class="option-btn" data-opt="C" onclick="answerQuiz(10, 'C')">
+                <span class="option-letter">C</span> 7
+              </button>
+              <button type="button" class="option-btn" data-opt="D" onclick="answerQuiz(10, 'D')">
+                <span class="option-letter">D</span> 8
+              </button>
+            </div>
+            <div class="quiz-feedback" id="q10-feedback"></div>
+            <div class="quiz-actions-row">
+              <button type="button" class="btn btn-grape-soft" onclick="toggleExplain(10)">
+                <i data-lucide="sparkles" aria-hidden="true" width="16" height="16"></i>
+                Giải thích chi tiết
+              </button>
+            </div>
+            <div class="explain-box" id="q10-explain">
+              <div class="explain-title">Mochi giảng bài:</div>
+              <div>
+                • Hàng 4 đã có 1, 3, 2 nên <strong>B = 4</strong>.<br>
+                • Cột 4 đã có 1, 3 và B=4 nên ô Hàng 2 Cột 4 là <strong>2</strong>.<br>
+                • Hàng 3 đã có 2 nên ô Hàng 3 Cột 2 không thể là 2; Cột 2 đã có 1, 3 nên Hàng 3 Cột 2 = <strong>4</strong>, suy ra Hàng 1 Cột 2 = <strong>2</strong>.<br>
+                • Hàng 1 đã có 4, 2, 1 nên <strong>A = 3</strong>.<br>
+                Vậy <strong>A + B = 3 + 4 = 7</strong>!
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: HUY HIỆU & GỬI KẾT QUẢ VỀ EMAIL -->
+    <section id="gui-ket-qua" class="section-block">
+      <div class="section-header">
+        <span class="kicker">Phần 3 • Huy hiệu khen thưởng &amp; Báo cáo ba mẹ</span>
+        <h2 class="section-title">Bộ sưu tập huy hiệu và gửi kết quả của <em>Bảo An</em></h2>
+        <p class="section-desc">
+          Mỗi cột mốc chinh phục được sẽ thắp sáng một huy hiệu đáng yêu. Ba mẹ có thể gửi thẳng báo cáo học tập kèm lời động viên về Email đã cài sẵn bên dưới.
+        </p>
+      </div>
+
+      <!-- 4 Badges -->
+      <div class="badges-grid">
+        <div class="badge-card" id="badge-1">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="3" />
+            <polygon points="32,14 48,23 32,32 16,23" fill="var(--primary-container)" stroke="var(--on-surface)" stroke-width="2" />
+            <polygon points="16,23 32,32 32,50 16,41" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2" />
+            <polygon points="48,23 32,32 32,50 48,41" fill="var(--secondary)" stroke="var(--on-surface)" stroke-width="2" />
+          </svg>
+          <div class="badge-card-title">Nhà Thám Hiểm 3D</div>
+          <div class="badge-card-desc">Đạt ít nhất 3 câu đúng đầu tiên</div>
+        </div>
+
+        <div class="badge-card" id="badge-2">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="var(--tertiary-soft)" stroke="var(--tertiary)" stroke-width="3" />
+            <path d="M12 32 Q32 14 52 32 Q32 50 12 32 Z" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="2.5" />
+            <circle cx="32" cy="32" r="8" fill="var(--primary)" />
+            <circle cx="30" cy="30" r="2.5" fill="var(--surface-container-low)" />
+          </svg>
+          <div class="badge-card-title">Mắt Thần Quan Sát</div>
+          <div class="badge-card-desc">Đúng cả Câu 3 (Nhìn từ trên) &amp; Câu 5 (Khối ẩn)</div>
+        </div>
+
+        <div class="badge-card" id="badge-3">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="3" />
+            <rect x="18" y="18" width="28" height="28" rx="6" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="2.5" />
+            <circle cx="26" cy="26" r="3" fill="var(--primary)" />
+            <circle cx="38" cy="26" r="3" fill="var(--primary)" />
+            <circle cx="26" cy="38" r="3" fill="var(--primary)" />
+            <circle cx="38" cy="38" r="3" fill="var(--primary)" />
+            <circle cx="32" cy="32" r="3" fill="var(--secondary)" />
+          </svg>
+          <div class="badge-card-title">Bậc Thầy Gấp Hộp &amp; Xúc Xắc</div>
+          <div class="badge-card-desc">Đúng Câu 6 (Gấp hộp) &amp; Câu 9 (Xoay xúc xắc)</div>
+        </div>
+
+        <div class="badge-card" id="badge-4">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28" fill="var(--gold-soft)" stroke="var(--tangerine)" stroke-width="3" />
+            <polygon points="32,12 37,25 51,25 40,34 44,48 32,39 20,48 24,34 13,25 27,25" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          <div class="badge-card-title">Siêu Sao IKMC 2020</div>
+          <div class="badge-card-desc">Đạt từ 8/10 câu đúng trở lên</div>
+        </div>
+      </div>
+
+      <!-- Email Report Card -->
+      <div class="report-panel">
+        <div>
+          <span class="tag-pill tag-pink" style="margin-bottom:var(--space-sm);">Báo cáo học tập tự động</span>
+          <h3 class="lab-heading">Gửi kết quả về Email cho ba mẹ</h3>
+          <p style="color:var(--on-surface-variant);margin-top:0;">
+            Báo cáo điểm số, số sao hồng, huy hiệu đạt được và lời động viên riêng dành cho bé <strong>Ngô Bảo An (2020)</strong> đã được chuẩn bị sẵn sàng.
+          </p>
+
+          <div class="form-field">
+            <label class="form-label" for="parent-email-input">Địa chỉ Email nhận báo cáo (đã cài sẵn)</label>
+            <input type="email" id="parent-email-input" class="pill-input" value="vungo79@gmail.com" oninput="updateEmailPreview()">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="parent-note-input">Lời khen hoặc ghi chú thêm của ba mẹ (tùy chọn)</label>
+            <textarea id="parent-note-input" class="pill-textarea" oninput="updateEmailPreview()">Bảo An hôm nay rất chăm chỉ xoay hình 3D và tư duy logic cùng bạn Thỏ Hồng Mochi!</textarea>
+          </div>
+
+          <div class="controls-row" style="justify-content:flex-start;">
+            <a id="send-email-btn" href="mailto:vungo79@gmail.com" class="btn btn-primary" onclick="markEmailSent()">
+              <i data-lucide="send" aria-hidden="true" width="16" height="16"></i>
+              Gửi kết quả về Email
+            </a>
+            <button type="button" class="btn btn-secondary" onclick="copyReportText()">
+              <i data-lucide="copy" aria-hidden="true" width="16" height="16"></i>
+              Sao chép báo cáo
+            </button>
+            <button type="button" class="btn btn-soft" onclick="downloadReportFile()">
+              <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+              Tải phiếu (.txt)
+            </button>
+          </div>
+
+          <div class="email-status" id="email-status-msg" role="status">
+            <i data-lucide="check-circle-2" aria-hidden="true" width="16" height="16"></i>
+            <span id="email-status-text">Đã chuẩn bị thư gửi tới vungo79@gmail.com!</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="form-label" style="margin-bottom:var(--space-xs);">Xem trước nội dung Email sẽ gửi:</div>
+          <div class="report-preview" id="email-report-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="text-align:center;color:var(--on-surface-variant);font-size:0.875rem;padding-bottom:var(--space-lg);">
+      Xây dựng riêng cho bé <strong>Ngô Bảo An (2020)</strong> • Nội dung bám sát <em>Lesson 7 (Geometry 3D)</em>, <em>Lesson 17 (Hình khối 3D &amp; Logic)</em>, <em>Phiếu Ôn Tập Toán Tư Duy</em> và đề thi <em>IKMC Lớp 1–2</em>.
+    </footer>
+  </main>
+
+  <div class="celebrate-banner" id="celebrate-banner" role="status" aria-live="polite">
+    <i data-lucide="star" aria-hidden="true" width="20" height="20"></i>
+    <span id="celebrate-text">Tuyệt vời! Bảo An được +1 Ngôi sao hồng!</span>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ========================
+       1. THEME & PALETTE READOUT
+       ======================== */
+    function readThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      const get = (name, fallback) => (s.getPropertyValue(name) || fallback).trim();
+      return {
+        pink: get('--primary', '#c2207f'),
+        bubblegum: get('--primary-container', '#f080c0'),
+        pinkSoft: get('--primary-soft', '#fde7f4'),
+        grape: get('--secondary', '#7c52aa'),
+        grapeSoft: get('--secondary-soft', '#efe7fa'),
+        sky: get('--tertiary', '#0096cc'),
+        skySoft: get('--tertiary-soft', '#e0f5fc'),
+        tangerine: get('--tangerine', '#d96a00'),
+        gold: get('--gold', '#f5b700'),
+        ink: get('--on-surface', '#2e1a28'),
+        white: get('--surface-container-low', '#ffffff'),
+        cream: get('--surface-container', '#f8eef8')
+      };
+    }
+
+    const PAL = readThemeColors();
+
+    /* ========================
+       2. SOFTWARE 3D CANVAS ENGINE (Unlimited contexts, crisp Sticker faces!)
+       ======================== */
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      if (isNaN(num)) return { r: 194, g: 32, b: 127 };
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function shadeColor(hex, factor, alpha) {
+      const { r, g, b } = hexToRgb(hex);
+      const sr = Math.min(255, Math.max(0, Math.round(r * factor)));
+      const sg = Math.min(255, Math.max(0, Math.round(g * factor)));
+      const sb = Math.min(255, Math.max(0, Math.round(b * factor)));
+      return alpha !== undefined ? `rgba(${sr},${sg},${sb},${alpha})` : `rgb(${sr},${sg},${sb})`;
+    }
+
+    function rotateVec(v, yaw, pitch) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const x1 = v[0] * cy - v[2] * sy;
+      const z1 = v[0] * sy + v[2] * cy;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const y2 = v[1] * cp - z1 * sp;
+      const z2 = v[1] * sp + z1 * cp;
+      return [x1, y2, z2];
+    }
+
+    function buildCubeFaces(cx, cy, cz, size, baseColor, opts) {
+      const h = size / 2;
+      const options = opts || {};
+      const alpha = options.alpha !== undefined ? options.alpha : 1;
+      const faceColors = options.faceColors || {};
+      const faceLabels = options.faceLabels || {};
+      const edgeColor = options.edgeColor || PAL.ink;
+      const verts = [
+        [cx - h, cy - h, cz + h], // 0 Front-Bot-Left
+        [cx + h, cy - h, cz + h], // 1 Front-Bot-Right
+        [cx + h, cy + h, cz + h], // 2 Front-Top-Right
+        [cx - h, cy + h, cz + h], // 3 Front-Top-Left
+        [cx - h, cy - h, cz - h], // 4 Back-Bot-Left
+        [cx + h, cy - h, cz - h], // 5 Back-Bot-Right
+        [cx + h, cy + h, cz - h], // 6 Back-Top-Right
+        [cx - h, cy + h, cz - h]  // 7 Back-Top-Left
+      ];
+      const defs = [
+        { key: 'front', idx: [0, 1, 2, 3], shade: 0.96 },
+        { key: 'back', idx: [5, 4, 7, 6], shade: 0.78 },
+        { key: 'top', idx: [3, 2, 6, 7], shade: 1.12 },
+        { key: 'bottom', idx: [4, 5, 1, 0], shade: 0.72 },
+        { key: 'right', idx: [1, 5, 6, 2], shade: 0.88 },
+        { key: 'left', idx: [4, 0, 3, 7], shade: 0.82 }
+      ];
+      return defs.map(d => ({
+        pts: d.idx.map(i => verts[i]),
+        color: faceColors[d.key] || baseColor,
+        shade: d.shade,
+        alpha: alpha,
+        edgeColor: edgeColor,
+        label: faceLabels[d.key] || ''
+      }));
+    }
+
+    function renderPolys3D(canvas, polys, cam) {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 320;
+      const h = canvas.clientHeight || 240;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      if (!cam.skipClear) {
+        ctx.clearRect(0, 0, w, h);
+      }
+
+      const scale = cam.scale || Math.min(w, h) * 0.16;
+      const dist = cam.dist || 10;
+      const cx = w / 2 + (cam.offsetX || 0);
+      const cy = h / 2 + (cam.offsetY || 0);
+
+      const projected = [];
+      for (let i = 0; i < polys.length; i++) {
+        const poly = polys[i];
+        const rPts = poly.pts.map(p => rotateVec(p, cam.yaw, cam.pitch));
+        // Compute face normal for backface culling (if closed solid)
+        let nx = 0, ny = 0, nz = 1;
+        if (rPts.length >= 3) {
+          const ax = rPts[1][0] - rPts[0][0], ay = rPts[1][1] - rPts[0][1], az = rPts[1][2] - rPts[0][2];
+          const bx = rPts[2][0] - rPts[0][0], by = rPts[2][1] - rPts[0][1], bz = rPts[2][2] - rPts[0][2];
+          nx = ay * bz - az * by;
+          ny = az * bx - ax * bz;
+          nz = ax * by - ay * bx;
+        }
+        if (!poly.doubleSided && nz <= -0.001) continue;
+
+        let avgZ = 0;
+        const screenPts = rPts.map(rp => {
+          avgZ += rp[2];
+          const factor = dist / (dist - rp[2] * 0.35);
+          return [cx + rp[0] * scale * factor, cy - rp[1] * scale * factor];
+        });
+        avgZ /= rPts.length;
+        projected.push({ poly, screenPts, avgZ });
+      }
+
+      projected.sort((a, b) => a.avgZ - b.avgZ);
+
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        const pts = item.screenPts;
+        if (pts.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
+        ctx.closePath();
+
+        if (!item.poly.wireOnly) {
+          ctx.fillStyle = shadeColor(item.poly.color, item.poly.shade || 1, item.poly.alpha);
+          ctx.fill();
+        }
+        if (item.poly.edgeColor !== 'none') {
+          ctx.strokeStyle = item.poly.edgeColor || PAL.ink;
+          ctx.lineWidth = item.poly.lineWidth || 1.8;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+        if (item.poly.label) {
+          let lx = 0, ly = 0;
+          for (let k = 0; k < pts.length; k++) { lx += pts[k][0]; ly += pts[k][1]; }
+          lx /= pts.length; ly /= pts.length;
+          ctx.fillStyle = item.poly.labelColor || PAL.ink;
+          ctx.font = `900 ${item.poly.labelSize || 16}px "Be Vietnam Pro", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.poly.label, lx, ly);
+        }
+      }
+      ctx.restore();
+    }
+
+    function attachOrbit(wrapEl, camObj, onUpdate) {
+      if (!wrapEl) return;
+      let dragging = false;
+      let lastX = 0, lastY = 0;
+
+      wrapEl.addEventListener('pointerdown', e => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (wrapEl.setPointerCapture) wrapEl.setPointerCapture(e.pointerId);
+      });
+      wrapEl.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        camObj.yaw += dx * 0.012;
+        camObj.pitch = Math.max(-1.45, Math.min(1.45, camObj.pitch + dy * 0.012));
+        if (onUpdate) onUpdate();
+      });
+      const stop = () => { dragging = false; };
+      wrapEl.addEventListener('pointerup', stop);
+      wrapEl.addEventListener('pointercancel', stop);
+    }
+
+    /* ========================
+       3. LAB 1: THREE.JS 6 SHAPES (with 2D 3D-projector fallback)
+       ======================== */
+    const LAB1_SHAPES = {
+      cube: {
+        name: `Khối lập phương (Cube)`,
+        desc: `Có 6 mặt đều là hình vuông bằng nhau, 12 cạnh bằng nhau và 8 đỉnh. Bé thường gặp ở quân xúc xắc hoặc khối Rubik màu sắc!`,
+        faces: `6`, edges: `12`, vertices: `8`,
+        note: `<strong>Công thức Euler (khối đa diện):</strong> Mặt (6) + Đỉnh (8) = Cạnh (12) + 2. Đồ vật thật: Quân xúc xắc, hộp quà vuông!`
+      },
+      cuboid: {
+        name: `Khối hộp chữ nhật (Cuboid)`,
+        desc: `Có 6 mặt là các hình chữ nhật (các mặt đối diện bằng nhau), 12 cạnh và 8 đỉnh. Rất quen thuộc trong đời sống hằng ngày!`,
+        faces: `6`, edges: `12`, vertices: `8`,
+        note: `<strong>Công thức Euler (khối đa diện):</strong> Mặt (6) + Đỉnh (8) = Cạnh (12) + 2. Đồ vật thật: Hộp sữa giấy, quyển sách, viên gạch!`
+      },
+      cylinder: {
+        name: `Khối trụ (Cylinder)`,
+        desc: `Có 2 mặt đáy phẳng là hai hình tròn bằng nhau và 1 mặt cong xung quanh giúp khối trụ có thể lăn theo đường thẳng.`,
+        faces: `3`, edges: `2`, vertices: `0`,
+        note: `<strong>Đặc điểm nhận biết:</strong> Lăn được khi đặt nằm ngang, đứng vững khi đặt thẳng! Đồ vật thật: Hộp sữa Ông Thọ, lon nước, cái cốc.`
+      },
+      sphere: {
+        name: `Khối cầu (Sphere)`,
+        desc: `Chỉ có 1 mặt cong tròn đều duy nhất, không có đỉnh, không có cạnh và không có mặt đáy phẳng nên lăn tròn đi mọi phía!`,
+        faces: `1`, edges: `0`, vertices: `0`,
+        note: `<strong>Đặc điểm nhận biết:</strong> Nhìn từ bất kỳ góc nào cũng thấy hình tròn! Đồ vật thật: Quả bóng đá, quả địa cầu, viên bi.`
+      },
+      cone: {
+        name: `Khối nón (Cone)`,
+        desc: `Có đúng 1 mặt đáy phẳng hình tròn, 1 mặt cong xung quanh thu gọn lên 1 đỉnh nhọn ở phía trên.`,
+        faces: `2`, edges: `1`, vertices: `1`,
+        note: `<strong>Đặc điểm nhận biết:</strong> Có đỉnh nhọn như chóp mũ! Đồ vật thật: Chiếc nón lá Việt Nam, vỏ kem ốc quế, mũ sinh nhật.`
+      },
+      pyramid: {
+        name: `Khối chóp tứ giác (Pyramid)`,
+        desc: `Có 1 mặt đáy hình vuông và 4 mặt bên là các hình tam giác chụm lại tại 1 đỉnh ở trên cao.`,
+        faces: `5`, edges: `8`, vertices: `5`,
+        note: `<strong>Công thức Euler (khối đa diện):</strong> Mặt (5) + Đỉnh (5) = Cạnh (8) + 2. Đồ vật thật: Kim tự tháp Ai Cập!`
+      }
+    };
+
+    const lab1State = {
+      shape: 'cube',
+      yaw: 0.6,
+      pitch: 0.4,
+      useThree: false,
+      threeScene: null,
+      threeCamera: null,
+      threeRenderer: null,
+      threeMesh: null
+    };
+
+    function initLab1Three() {
+      const wrap = document.getElementById('lab1-canvas-wrap');
+      const canvas = document.getElementById('lab1-canvas');
+      if (!wrap || !canvas || typeof THREE === 'undefined') {
+        initLab1Fallback();
+        return;
+      }
+      try {
+        const w = wrap.clientWidth || 360;
+        const h = wrap.clientHeight || 280;
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h, false);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+        camera.position.set(0, 0, 5.2);
+
+        const amb = new THREE.AmbientLight(0xffffff, 0.72);
+        scene.add(amb);
+        const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+        dir.position.set(4, 6, 5);
+        scene.add(dir);
+        const fill = new THREE.DirectionalLight(0xf080c0, 0.45);
+        fill.position.set(-4, -3, 3);
+        scene.add(fill);
+
+        lab1State.useThree = true;
+        lab1State.threeScene = scene;
+        lab1State.threeCamera = camera;
+        lab1State.threeRenderer = renderer;
+        buildLab1ThreeMesh();
+        attachOrbit(wrap, lab1State, renderLab1);
+        renderLab1();
+      } catch (e) {
+        initLab1Fallback();
+      }
+    }
+
+    function initLab1Fallback() {
+      const wrap = document.getElementById('lab1-canvas-wrap');
+      lab1State.useThree = false;
+      attachOrbit(wrap, lab1State, renderLab1);
+      renderLab1();
+    }
+
+    function buildLab1ThreeMesh() {
+      if (!lab1State.useThree || !lab1State.threeScene) return;
+      if (lab1State.threeMesh) {
+        lab1State.threeScene.remove(lab1State.threeMesh);
+      }
+      const group = new THREE.Group();
+      let geom;
+      let colorHex = PAL.pink;
+      if (lab1State.shape === 'cube') {
+        geom = new THREE.BoxGeometry(2.0, 2.0, 2.0);
+        colorHex = PAL.pink;
+      } else if (lab1State.shape === 'cuboid') {
+        geom = new THREE.BoxGeometry(2.6, 1.5, 1.6);
+        colorHex = PAL.grape;
+      } else if (lab1State.shape === 'cylinder') {
+        geom = new THREE.CylinderGeometry(1.05, 1.05, 2.2, 32);
+        colorHex = PAL.sky;
+      } else if (lab1State.shape === 'sphere') {
+        geom = new THREE.SphereGeometry(1.25, 28, 22);
+        colorHex = PAL.bubblegum;
+      } else if (lab1State.shape === 'cone') {
+        geom = new THREE.ConeGeometry(1.2, 2.35, 32);
+        colorHex = PAL.tangerine;
+      } else {
+        geom = new THREE.ConeGeometry(1.35, 2.25, 4);
+        colorHex = PAL.gold;
+      }
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.35,
+        metalness: 0.05
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      group.add(mesh);
+
+      if (lab1State.shape === 'cube' || lab1State.shape === 'cuboid' || lab1State.shape === 'pyramid') {
+        const edges = new THREE.EdgesGeometry(geom);
+        const lineMat = new THREE.LineBasicMaterial({ color: PAL.ink });
+        group.add(new THREE.LineSegments(edges, lineMat));
+      }
+      lab1State.threeMesh = group;
+      lab1State.threeScene.add(group);
+    }
+
+    function renderLab1() {
+      if (lab1State.useThree && lab1State.threeRenderer && lab1State.threeMesh) {
+        const wrap = document.getElementById('lab1-canvas-wrap');
+        if (wrap && lab1State.threeCamera) {
+          const w = wrap.clientWidth || 360;
+          const h = wrap.clientHeight || 280;
+          lab1State.threeRenderer.setSize(w, h, false);
+          if (Math.abs(lab1State.threeCamera.aspect - w / h) > 0.01) {
+            lab1State.threeCamera.aspect = w / h;
+            lab1State.threeCamera.updateProjectionMatrix();
+          }
+        }
+        lab1State.threeMesh.rotation.y = lab1State.yaw;
+        lab1State.threeMesh.rotation.x = lab1State.pitch;
+        lab1State.threeRenderer.render(lab1State.threeScene, lab1State.threeCamera);
+        return;
+      }
+      const canvas = document.getElementById('lab1-canvas');
+      if (!canvas) return;
+      let polys = [];
+      if (lab1State.shape === 'cube') {
+        polys = buildCubeFaces(0, 0, 0, 2.2, PAL.pink);
+      } else if (lab1State.shape === 'cuboid') {
+        const hx = 1.45, hy = 0.85, hz = 0.9;
+        const v = [
+          [-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz],
+          [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz]
+        ];
+        const defs = [
+          { idx:[0,1,2,3], shade:0.96 }, { idx:[5,4,7,6], shade:0.78 },
+          { idx:[3,2,6,7], shade:1.12 }, { idx:[4,5,1,0], shade:0.72 },
+          { idx:[1,5,6,2], shade:0.88 }, { idx:[4,0,3,7], shade:0.82 }
+        ];
+        polys = defs.map(d => ({ pts: d.idx.map(i => v[i]), color: PAL.grape, shade: d.shade }));
+      } else if (lab1State.shape === 'pyramid') {
+        const b = 1.15, h = 1.35;
+        const apex = [0, h, 0];
+        const base = [[-b,-0.9,b],[b,-0.9,b],[b,-0.9,-b],[-b,-0.9,-b]];
+        polys = [
+          { pts: [base[3],base[2],base[1],base[0]], color: PAL.gold, shade: 0.78 },
+          { pts: [base[0],base[1],apex], color: PAL.gold, shade: 1.02 },
+          { pts: [base[1],base[2],apex], color: PAL.gold, shade: 0.9 },
+          { pts: [base[2],base[3],apex], color: PAL.gold, shade: 0.78 },
+          { pts: [base[3],base[0],apex], color: PAL.gold, shade: 0.86 }
+        ];
+      } else if (lab1State.shape === 'cone') {
+        const seg = 18, r = 1.15, y0 = -1.0, y1 = 1.25;
+        const ring = [];
+        for (let i = 0; i < seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          ring.push([Math.cos(a) * r, y0, Math.sin(a) * r]);
+        }
+        polys.push({ pts: ring.slice().reverse(), color: PAL.tangerine, shade: 0.75 });
+        for (let i = 0; i < seg; i++) {
+          const next = (i + 1) % seg;
+          polys.push({
+            pts: [ring[i], ring[next], [0, y1, 0]],
+            color: PAL.tangerine,
+            shade: 0.82 + 0.25 * Math.sin((i / seg) * Math.PI),
+            edgeColor: 'none'
+          });
+        }
+      } else if (lab1State.shape === 'cylinder') {
+        const seg = 18, r = 1.0, y0 = -1.05, y1 = 1.05;
+        const top = [], bot = [];
+        for (let i = 0; i < seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          top.push([Math.cos(a) * r, y1, Math.sin(a) * r]);
+          bot.push([Math.cos(a) * r, y0, Math.sin(a) * r]);
+        }
+        polys.push({ pts: top, color: PAL.sky, shade: 1.1 });
+        polys.push({ pts: bot.slice().reverse(), color: PAL.sky, shade: 0.72 });
+        for (let i = 0; i < seg; i++) {
+          const next = (i + 1) % seg;
+          polys.push({
+            pts: [bot[i], bot[next], top[next], top[i]],
+            color: PAL.sky,
+            shade: 0.82 + 0.22 * Math.sin((i / seg) * Math.PI),
+            edgeColor: 'none'
+          });
+        }
+      } else {
+        // Sphere via latitude bands
+        const lat = 10, lon = 16, rad = 1.25;
+        for (let i = 0; i < lat; i++) {
+          const t1 = (i / lat) * Math.PI - Math.PI / 2;
+          const t2 = ((i + 1) / lat) * Math.PI - Math.PI / 2;
+          for (let j = 0; j < lon; j++) {
+            const p1 = (j / lon) * Math.PI * 2;
+            const p2 = ((j + 1) / lon) * Math.PI * 2;
+            const pt = (t, p) => [rad * Math.cos(t) * Math.cos(p), rad * Math.sin(t), rad * Math.cos(t) * Math.sin(p)];
+            polys.push({
+              pts: [pt(t1, p1), pt(t1, p2), pt(t2, p2), pt(t2, p1)],
+              color: PAL.bubblegum,
+              shade: 0.8 + 0.28 * (i / lat),
+              edgeColor: 'none'
+            });
+          }
+        }
+      }
+      renderPolys3D(canvas, polys, { yaw: lab1State.yaw, pitch: lab1State.pitch, scale: 62 });
+    }
+
+    function selectLab1Shape(shapeKey, btn) {
+      const info = LAB1_SHAPES[shapeKey];
+      if (!info) return;
+      lab1State.shape = shapeKey;
+      const nameEl = document.getElementById('lab1-shape-name');
+      const descEl = document.getElementById('lab1-shape-desc');
+      const fEl = document.getElementById('lab1-faces');
+      const eEl = document.getElementById('lab1-edges');
+      const vEl = document.getElementById('lab1-vertices');
+      const nEl = document.getElementById('lab1-euler-note');
+      if (nameEl) nameEl.textContent = info.name;
+      if (descEl) descEl.textContent = info.desc;
+      if (fEl) fEl.textContent = info.faces;
+      if (eEl) eEl.textContent = info.edges;
+      if (vEl) vEl.textContent = info.vertices;
+      if (nEl) nEl.innerHTML = info.note;
+
+      const wrap = document.getElementById('lab1-shape-btns');
+      if (wrap) {
+        wrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      }
+      if (btn) btn.classList.add('active');
+      buildLab1ThreeMesh();
+      renderLab1();
+    }
+
+    /* ========================
+       4. LAB 2: 4 GÓC NHÌN
+       ======================== */
+    const lab2Cam = { yaw: -0.58, pitch: 0.52, scale: 42 };
+    const LAB2_BLOCKS = [
+      // (gx, gz, height, color) on 3x3 grid gx in [-1,0,1], gz in [-1,0,1]
+      [-1, -1, 2, PAL.grape],
+      [-1,  0, 3, PAL.pink],
+      [ 0,  0, 1, PAL.sky],
+      [ 0,  1, 1, PAL.pink],
+      [ 1,  1, 1, PAL.grape]
+    ];
+
+    function renderLab2() {
+      const canvas = document.getElementById('lab2-canvas');
+      if (!canvas) return;
+      const polys = [];
+      // 3x3 base plate tiles
+      for (let gx = -1; gx <= 1; gx++) {
+        for (let gz = -1; gz <= 1; gz++) {
+          const y = -0.02;
+          const s = 0.48;
+          polys.push({
+            pts: [[gx-s, y, gz+s],[gx+s, y, gz+s],[gx+s, y, gz-s],[gx-s, y, gz-s]],
+            color: PAL.cream,
+            shade: 0.98,
+            edgeColor: PAL.outline || PAL.ink,
+            lineWidth: 1.2,
+            doubleSided: true
+          });
+        }
+      }
+      // Blocks
+      for (let i = 0; i < LAB2_BLOCKS.length; i++) {
+        const [gx, gz, h, col] = LAB2_BLOCKS[i];
+        for (let layer = 0; layer < h; layer++) {
+          const cubes = buildCubeFaces(gx, layer + 0.5, gz, 0.96, col);
+          polys.push(...cubes);
+        }
+      }
+      // Front marker strip
+      polys.push({
+        pts: [[-1.3, 0, 1.65],[1.3, 0, 1.65],[1.3, 0, 1.95],[-1.3, 0, 1.95]],
+        color: PAL.pink,
+        shade: 1,
+        label: 'TRƯỚC',
+        labelColor: PAL.white,
+        labelSize: 11,
+        doubleSided: true
+      });
+      renderPolys3D(canvas, polys, { yaw: lab2Cam.yaw, pitch: lab2Cam.pitch, scale: lab2Cam.scale, offsetY: 28 });
+    }
+
+    function setLab2View(mode, btn) {
+      const labels = {
+        iso: `Góc 3D tự do`,
+        front: `Nhìn thẳng từ TRƯỚC`,
+        top: `Nhìn thẳng từ TRÊN`,
+        left: `Nhìn thẳng từ TRÁI`,
+        right: `Nhìn thẳng từ PHẢI`
+      };
+      if (mode === 'iso') { lab2Cam.yaw = -0.58; lab2Cam.pitch = 0.52; }
+      else if (mode === 'front') { lab2Cam.yaw = 0; lab2Cam.pitch = 0.04; }
+      else if (mode === 'top') { lab2Cam.yaw = 0; lab2Cam.pitch = 1.48; }
+      else if (mode === 'left') { lab2Cam.yaw = 1.57; lab2Cam.pitch = 0.04; }
+      else if (mode === 'right') { lab2Cam.yaw = -1.57; lab2Cam.pitch = 0.04; }
+
+      const badge = document.getElementById('lab2-angle-badge');
+      if (badge) badge.textContent = labels[mode] || `Góc 3D`;
+      const wrap = document.getElementById('lab2-view-btns');
+      if (wrap) wrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderLab2();
+    }
+
+    /* ========================
+       5. LAB 3: X-RAY & HIDDEN CUBES
+       ======================== */
+    const lab3State = { yaw: -0.65, pitch: 0.48, xray: false, layerFilter: 0 };
+    const LAB3_CUBES = [
+      // Layer 1 (y=0.5): 6 cubes
+      { x:-1, y:0.5, z:-1, layer:1, hidden:true },
+      { x: 0, y:0.5, z:-1, layer:1, hidden:true },
+      { x: 1, y:0.5, z:-1, layer:1, hidden:false },
+      { x:-1, y:0.5, z: 0, layer:1, hidden:true },
+      { x: 0, y:0.5, z: 0, layer:1, hidden:false },
+      { x:-1, y:0.5, z: 1, layer:1, hidden:false },
+      // Layer 2 (y=1.5): 3 cubes
+      { x:-1, y:1.5, z:-1, layer:2, hidden:true },
+      { x: 0, y:1.5, z:-1, layer:2, hidden:false },
+      { x:-1, y:1.5, z: 0, layer:2, hidden:false },
+      // Layer 3 (y=2.5): 1 cube
+      { x:-1, y:2.5, z:-1, layer:3, hidden:false }
+    ];
+
+    function renderLab3() {
+      const canvas = document.getElementById('lab3-canvas');
+      if (!canvas) return;
+      const polys = [];
+      for (let i = 0; i < LAB3_CUBES.length; i++) {
+        const c = LAB3_CUBES[i];
+        if (lab3State.layerFilter !== 0 && c.layer !== lab3State.layerFilter) continue;
+        let col = c.layer === 1 ? PAL.pink : (c.layer === 2 ? PAL.grape : PAL.gold);
+        let alpha = 1;
+        if (lab3State.xray) {
+          if (c.hidden) { col = PAL.sky; alpha = 1; }
+          else { alpha = 0.25; }
+        }
+        polys.push(...buildCubeFaces(c.x, c.y - 1.0, c.z, 0.96, col, { alpha }));
+      }
+      renderPolys3D(canvas, polys, { yaw: lab3State.yaw, pitch: lab3State.pitch, scale: 46, offsetY: 16 });
+    }
+
+    function toggleLab3Xray() {
+      lab3State.xray = !lab3State.xray;
+      const btn = document.getElementById('lab3-xray-btn');
+      if (btn) {
+        btn.innerHTML = lab3State.xray
+          ? `<i data-lucide="eye-off" aria-hidden="true" width="16" height="16"></i> Tắt chế độ X-Ray`
+          : `<i data-lucide="scan-eye" aria-hidden="true" width="16" height="16"></i> Bật chế độ X-Ray`;
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+      renderLab3();
+    }
+
+    function setLab3Layer(layer, btn) {
+      lab3State.layerFilter = layer;
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll('button:not(#lab3-xray-btn)').forEach(b => b.classList.remove('active'));
+      }
+      if (btn) btn.classList.add('active');
+      renderLab3();
+    }
+
+    /* ========================
+       6. LAB 4: 3D FOLDING CUBE NET
+       ======================== */
+    const lab4State = { yaw: -0.42, pitch: 0.65, angleDeg: 35, highlightPair: '' };
+    let lab4AnimTimer = null;
+
+    function rotPointAroundX(p, pivotZ, rad) {
+      const dz = p[2] - pivotZ;
+      const y = p[1] * Math.cos(rad) - dz * Math.sin(rad);
+      const z = pivotZ + p[1] * Math.sin(rad) + dz * Math.cos(rad);
+      return [p[0], y, z];
+    }
+
+    function rotPointAroundZ(p, pivotX, rad) {
+      const dx = p[0] - pivotX;
+      const x = pivotX + dx * Math.cos(rad) - p[1] * Math.sin(rad);
+      const y = dx * Math.sin(rad) + p[1] * Math.cos(rad);
+      return [x, y, p[2]];
+    }
+
+    function buildCrossNetPolys(angleDeg, highlightPair) {
+      const a = (angleDeg * Math.PI) / 180;
+      const h = 0.48;
+      const basePts = [[-h,0,h],[h,0,h],[h,0,-h],[-h,0,-h]]; // B at (0,0,0)
+
+      function pairColor(ch, defCol) {
+        if (highlightPair === 'AC' && (ch === 'A' || ch === 'C')) return PAL.pink;
+        if (highlightPair === 'BD' && (ch === 'B' || ch === 'D')) return PAL.grape;
+        if (highlightPair === 'EF' && (ch === 'E' || ch === 'F')) return PAL.sky;
+        return defCol;
+      }
+
+      // Face B (base)
+      const faces = [{ pts: basePts, color: pairColor('B', PAL.pinkSoft), label: 'B' }];
+
+      // Face A (Back, hinged at z = -h, folds up by +a around X)
+      const aLocal = [[-h,0,-h],[h,0,-h],[h,0,-3*h],[-h,0,-3*h]];
+      faces.push({
+        pts: aLocal.map(p => rotPointAroundX(p, -h, a)),
+        color: pairColor('A', PAL.bubblegum),
+        label: 'A'
+      });
+
+      // Face E (Left, hinged at x = -h, folds up by -a around Z)
+      const eLocal = [[-3*h,0,h],[-h,0,h],[-h,0,-h],[-3*h,0,-h]];
+      faces.push({
+        pts: eLocal.map(p => rotPointAroundZ(p, -h, -a)),
+        color: pairColor('E', PAL.skySoft),
+        label: 'E'
+      });
+
+      // Face F (Right, hinged at x = +h, folds up by +a around Z)
+      const fLocal = [[h,0,h],[3*h,0,h],[3*h,0,-h],[h,0,-h]];
+      faces.push({
+        pts: fLocal.map(p => rotPointAroundZ(p, h, a)),
+        color: pairColor('F', PAL.skySoft),
+        label: 'F'
+      });
+
+      // Face C (Front, hinged at z = +h, folds up by -a around X)
+      // Face D (Top attached to C's far edge z = +3h, first folds around z=+3h by -a, then C+D fold around z=+h by -a)
+      const cLocal = [[-h,0,3*h],[h,0,3*h],[h,0,h],[-h,0,h]];
+      const dLocal = [[-h,0,5*h],[h,0,5*h],[h,0,3*h],[-h,0,3*h]];
+      faces.push({
+        pts: cLocal.map(p => rotPointAroundX(p, h, -a)),
+        color: pairColor('C', PAL.bubblegum),
+        label: 'C'
+      });
+      faces.push({
+        pts: dLocal.map(p => {
+          const p1 = rotPointAroundX(p, 3*h, -a);
+          return rotPointAroundX(p1, h, -a);
+        }),
+        color: pairColor('D', PAL.grapeSoft),
+        label: 'D'
+      });
+
+      return faces.map(f => ({
+        pts: f.pts,
+        color: f.color,
+        shade: 1.0,
+        doubleSided: true,
+        label: f.label,
+        labelSize: 14,
+        labelColor: PAL.ink
+      }));
+    }
+
+    function renderLab4() {
+      const canvas = document.getElementById('lab4-canvas');
+      if (!canvas) return;
+      const polys = buildCrossNetPolys(lab4State.angleDeg, lab4State.highlightPair);
+      renderPolys3D(canvas, polys, { yaw: lab4State.yaw, pitch: lab4State.pitch, scale: 52, offsetY: 10 });
+    }
+
+    function setLab4FoldAngle(val) {
+      lab4State.angleDeg = Number(val);
+      const badge = document.getElementById('lab4-fold-badge');
+      const pct = document.getElementById('lab4-fold-pct');
+      if (badge) badge.textContent = `Góc gấp: ${lab4State.angleDeg}°`;
+      if (pct) pct.textContent = `${Math.round((lab4State.angleDeg / 90) * 100)}%`;
+      renderLab4();
+    }
+
+    function animateLab4Fold() {
+      if (lab4AnimTimer) clearInterval(lab4AnimTimer);
+      const target = lab4State.angleDeg >= 85 ? 0 : 90;
+      const step = target > lab4State.angleDeg ? 3 : -3;
+      const slider = document.getElementById('lab4-fold-slider');
+      lab4AnimTimer = setInterval(() => {
+        lab4State.angleDeg += step;
+        if ((step > 0 && lab4State.angleDeg >= target) || (step < 0 && lab4State.angleDeg <= target)) {
+          lab4State.angleDeg = target;
+          clearInterval(lab4AnimTimer);
+          lab4AnimTimer = null;
+        }
+        if (slider) slider.value = lab4State.angleDeg;
+        setLab4FoldAngle(lab4State.angleDeg);
+      }, 24);
+    }
+
+    function highlightLab4Pair(pair, btn) {
+      lab4State.highlightPair = lab4State.highlightPair === pair ? '' : pair;
+      const parent = btn ? btn.parentElement : null;
+      if (parent) parent.querySelectorAll('.btn-grape-soft').forEach(b => b.classList.remove('active'));
+      if (btn && lab4State.highlightPair) btn.classList.add('active');
+      renderLab4();
+    }
+
+    /* ========================
+       7. QUIZ 3D CANVASES (Questions 1, 2, 3, 4, 5, 6, 7, 8, 9)
+       ======================== */
+    const quizModels = {
+      1: { yaw: 0.4, pitch: 0.35, helper: false },
+      2: { yaw: -0.58, pitch: 0.46, helper: false },
+      3: { yaw: -0.55, pitch: 0.50, helper: false },
+      4: { yaw: -0.58, pitch: 0.48, helper: false },
+      5: { yaw: -0.62, pitch: 0.45, helper: false },
+      6: { yaw: -0.35, pitch: 0.65, helper: false, foldAngle: 0 },
+      7: { yaw: -0.6, pitch: 0.48, helper: false },
+      8: { yaw: -0.6, pitch: 0.48, helper: false },
+      9: { yaw: -0.58, pitch: 0.45, helper: false }
+    };
+
+    function renderQuizCanvas(id) {
+      const m = quizModels[id];
+      const canvas = document.getElementById(`q${id}-canvas`);
+      if (!m || !canvas) return;
+      let polys = [];
+
+      if (id === 1) {
+        // Cone
+        const seg = 18, r = 1.05, y0 = -0.9, y1 = 1.2;
+        const ring = [];
+        for (let i = 0; i < seg; i++) {
+          const a = (i / seg) * Math.PI * 2;
+          ring.push([Math.cos(a) * r, y0, Math.sin(a) * r]);
+        }
+        polys.push({ pts: ring.slice().reverse(), color: PAL.pink, shade: 0.78 });
+        for (let i = 0; i < seg; i++) {
+          const next = (i + 1) % seg;
+          polys.push({
+            pts: [ring[i], ring[next], [0, y1, 0]],
+            color: PAL.bubblegum,
+            shade: 0.85 + 0.22 * Math.sin((i / seg) * Math.PI),
+            edgeColor: 'none'
+          });
+        }
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 58 });
+      } else if (id === 2) {
+        // Front row: 1,1,1 ; Back row: 2,3,2
+        const heights = [
+          { x:-1, z: 0.5, h:1, col:PAL.bubblegum, front:true },
+          { x: 0, z: 0.5, h:1, col:PAL.bubblegum, front:true },
+          { x: 1, z: 0.5, h:1, col:PAL.bubblegum, front:true },
+          { x:-1, z:-0.5, h:2, col:PAL.grape, front:false },
+          { x: 0, z:-0.5, h:3, col:PAL.pink, front:false },
+          { x: 1, z:-0.5, h:2, col:PAL.grape, front:false }
+        ];
+        heights.forEach(col => {
+          for (let y = 0; y < col.h; y++) {
+            const alpha = (m.helper && col.front) ? 0.22 : 1;
+            polys.push(...buildCubeFaces(col.x, y - 0.8, col.z, 0.94, col.col, { alpha }));
+          }
+        });
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 42, offsetY: 18 });
+      } else if (id === 3) {
+        // Top-down map: Back [1,0,1], Mid [1,1,0], Front [0,1,1]
+        const towers = [
+          [-1, -1, 2, PAL.pink], [1, -1, 1, PAL.grape],
+          [-1,  0, 1, PAL.grape], [0,  0, 2, PAL.sky],
+          [ 0,  1, 1, PAL.pink], [1,  1, 1, PAL.grape]
+        ];
+        for (let gx = -1; gx <= 1; gx++) {
+          for (let gz = -1; gz <= 1; gz++) {
+            const s = 0.48;
+            polys.push({
+              pts: [[gx-s,-0.02,gz+s],[gx+s,-0.02,gz+s],[gx+s,-0.02,gz-s],[gx-s,-0.02,gz-s]],
+              color: PAL.cream, shade: 0.98, doubleSided: true
+            });
+          }
+        }
+        towers.forEach(([gx, gz, h, col]) => {
+          for (let y = 0; y < h; y++) {
+            polys.push(...buildCubeFaces(gx, y + 0.5, gz, 0.94, col));
+          }
+        });
+        polys.push({
+          pts: [[-1.3, 0, 1.6],[1.3, 0, 1.6],[1.3, 0, 1.9],[-1.3, 0, 1.9]],
+          color: PAL.pink, shade: 1, label: 'TRƯỚC', labelColor: PAL.white, labelSize: 10, doubleSided: true
+        });
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 36, offsetY: 16 });
+      } else if (id === 4) {
+        if (!m.helper) {
+          // Friendly placeholder diagram until explained or built
+          const c = buildCubeFaces(0, 0, 0, 1.3, PAL.bubblegum, { alpha: 0.55 });
+          renderPolys3D(canvas, c, { yaw: m.yaw, pitch: m.pitch, scale: 42 });
+          return;
+        }
+        const grid = [[2,0,1],[3,1,2],[1,2,1]];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const h = grid[r][c];
+            const col = r === 0 ? PAL.sky : (r === 1 ? PAL.pink : PAL.grape);
+            for (let y = 0; y < h; y++) {
+              polys.push(...buildCubeFaces(c - 1, y - 0.8, r - 1, 0.94, col));
+            }
+          }
+        }
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 38, offsetY: 18 });
+      } else if (id === 5) {
+        for (let i = 0; i < LAB3_CUBES.length; i++) {
+          const c = LAB3_CUBES[i];
+          let col = c.layer === 1 ? PAL.pink : (c.layer === 2 ? PAL.grape : PAL.gold);
+          let alpha = 1;
+          if (m.helper) {
+            if (c.hidden) { col = PAL.sky; alpha = 1; }
+            else alpha = 0.25;
+          }
+          polys.push(...buildCubeFaces(c.x, c.y - 1.0, c.z, 0.94, col, { alpha }));
+        }
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 40, offsetY: 14 });
+      } else if (id === 6) {
+        polys = buildCrossNetPolys(m.foldAngle || 0, m.helper ? 'AC' : '');
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 42, offsetY: 6 });
+      } else if (id === 7) {
+        // 3x3x3 cube, 5 pink faces, bottom unpainted cream
+        for (let x = -1; x <= 1; x++) {
+          for (let y = -1; y <= 1; y++) {
+            for (let z = -1; z <= 1; z++) {
+              const isTopCorner = (y === 1 && Math.abs(x) === 1 && Math.abs(z) === 1);
+              const faceColors = {
+                top: y === 1 ? (m.helper && isTopCorner ? PAL.gold : PAL.pink) : PAL.cream,
+                front: z === 1 ? (m.helper && isTopCorner ? PAL.gold : PAL.pink) : PAL.cream,
+                back: z === -1 ? (m.helper && isTopCorner ? PAL.gold : PAL.pink) : PAL.cream,
+                left: x === -1 ? (m.helper && isTopCorner ? PAL.gold : PAL.pink) : PAL.cream,
+                right: x === 1 ? (m.helper && isTopCorner ? PAL.gold : PAL.pink) : PAL.cream,
+                bottom: PAL.white
+              };
+              const alpha = (m.helper && !isTopCorner) ? 0.35 : 1;
+              polys.push(...buildCubeFaces(x * 0.72, y * 0.72, z * 0.72, 0.68, PAL.cream, { faceColors, alpha }));
+            }
+          }
+        }
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 42 });
+      } else if (id === 8) {
+        // 1 yellow center + 6 sky blue face cubes
+        polys.push(...buildCubeFaces(0, 0, 0, 0.78, PAL.gold));
+        const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+        dirs.forEach(([dx, dy, dz]) => {
+          polys.push(...buildCubeFaces(dx * 0.8, dy * 0.8, dz * 0.8, 0.76, PAL.sky));
+        });
+        if (m.helper) {
+          // Outer 3x3x3 translucent frame
+          polys.push(...buildCubeFaces(0, 0, 0, 2.42, PAL.bubblegum, { alpha: 0.16, edgeColor: PAL.pink }));
+        }
+        renderPolys3D(canvas, polys, { yaw: m.yaw, pitch: m.pitch, scale: 42 });
+      } else if (id === 9) {
+        // 3 dice views side by side with identical isometric projection & crisp labels
+        const cw = canvas.clientWidth || 320;
+        const ch = canvas.clientHeight || 240;
+        const spread = Math.min(106, cw * 0.31);
+        const views = [
+          { offX: -spread, top: '1', front: '2', right: '3', tag: 'Hình 1' },
+          { offX:  0,      top: '1', front: '5', right: '4', tag: 'Hình 2' },
+          { offX:  spread, top: '6', front: '2', right: '4', tag: 'Hình 3' }
+        ];
+        views.forEach((v, idx) => {
+          const highlightAdj = m.helper;
+          const colFor = (num) => {
+            if (num === '1') return PAL.pink;
+            if (highlightAdj && (num === '2' || num === '3' || num === '4' || num === '5')) return PAL.skySoft;
+            if (highlightAdj && num === '6') return PAL.gold;
+            return PAL.white;
+          };
+          const faceColors = {
+            top: colFor(v.top),
+            front: colFor(v.front),
+            right: colFor(v.right),
+            back: PAL.cream,
+            left: PAL.cream,
+            bottom: PAL.cream
+          };
+          const faceLabels = { top: v.top, front: v.front, right: v.right };
+          const diePolys = buildCubeFaces(0, 0, 0, 1.42, PAL.white, {
+            faceColors,
+            faceLabels,
+            labelSize: 16
+          });
+          renderPolys3D(canvas, diePolys, {
+            yaw: -0.58,
+            pitch: 0.46,
+            scale: Math.min(40, cw * 0.115),
+            offsetX: v.offX,
+            offsetY: -12,
+            skipClear: idx > 0
+          });
+        });
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.fillStyle = PAL.ink;
+          ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          views.forEach(v => {
+            ctx.fillText(v.tag, cw / 2 + v.offX, ch / 2 + 64);
+          });
+          ctx.restore();
+        }
+      }
+    }
+
+    function triggerQuizHelper(id) {
+      const m = quizModels[id];
+      if (!m) return;
+      if (id === 3) {
+        m.yaw = 0; m.pitch = 1.48;
+      } else if (id === 6) {
+        m.foldAngle = m.foldAngle === 90 ? 0 : 90;
+        m.helper = true;
+      } else {
+        m.helper = !m.helper;
+      }
+      renderQuizCanvas(id);
+    }
+
+    function resetQuizCamera(id) {
+      const defaults = {
+        1: { yaw: 0.4, pitch: 0.35 },
+        2: { yaw: -0.58, pitch: 0.46 },
+        3: { yaw: -0.55, pitch: 0.50 },
+        4: { yaw: -0.58, pitch: 0.48 },
+        5: { yaw: -0.62, pitch: 0.45 },
+        6: { yaw: -0.35, pitch: 0.65 },
+        7: { yaw: -0.6, pitch: 0.48 },
+        8: { yaw: -0.6, pitch: 0.48 },
+        9: { yaw: -0.58, pitch: 0.45 }
+      };
+      const m = quizModels[id];
+      const d = defaults[id];
+      if (!m || !d) return;
+      m.yaw = d.yaw;
+      m.pitch = d.pitch;
+      m.helper = false;
+      if (id === 6) m.foldAngle = 0;
+      renderQuizCanvas(id);
+    }
+
+    /* ========================
+       8. QUIZ GRADING, SUDOKU & PERSISTENCE
+       ======================== */
+    const QUIZ_ANSWERS = {
+      1: 'B', 2: 'B', 3: 'A', 4: 'B', 5: 'D',
+      6: 'A', 7: 'A', 8: 'C', 9: 'C', 10: 'C'
+    };
+    const QUIZ_TOPICS = {
+      1: 'Nhận diện khối 3D',
+      2: 'Đếm khối xếp hàng',
+      3: 'Nhìn thẳng từ trên xuống',
+      4: 'Xếp khối theo bảng số',
+      5: 'Đếm khối bị che khuất',
+      6: 'Gấp hộp lập phương',
+      7: 'Sơn 5 mặt 3×3×3 IKMC',
+      8: 'Bọc kín khối 3×3×3',
+      9: 'Xoay xúc xắc tìm mặt đối',
+      10: 'Bảng logic 4×4 Sudoku'
+    };
+
+    const appState = {
+      answers: {},       // { 1: 'B', ... }
+      sudokuGrid: {},    // { '0-1': 2, ... }
+      parentEmail: 'vungo79@gmail.com',
+      parentNote: 'Bảo An hôm nay rất chăm chỉ xoay hình 3D và tư duy logic cùng bạn Thỏ Hồng Mochi!'
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById('celebrate-banner');
+      const text = document.getElementById('celebrate-text');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('show');
+      }, 2600);
+    }
+
+    function answerQuiz(qId, opt) {
+      appState.answers[qId] = opt;
+      applyQuizUI(qId, opt);
+      updateScoreboard();
+      updateEmailPreview();
+      saveState();
+
+      if (opt === QUIZ_ANSWERS[qId]) {
+        showToast(`Hoan hô Bảo An! Đúng Câu ${qId} rồi (+1 Ngôi sao hồng)!`);
+        const speech = document.getElementById('mochi-speech');
+        if (speech) speech.textContent = `Tuyệt vời Bảo An ơi! Câu ${qId} chuẩn xác quá, tiếp tục nhé!`;
+      } else {
+        const speech = document.getElementById('mochi-speech');
+        if (speech) speech.textContent = `Không sao đâu Bảo An, bấm "Giải thích chi tiết" ở Câu ${qId} để xem mẹo cùng Mochi nhé!`;
+      }
+    }
+
+    function applyQuizUI(qId, chosenOpt) {
+      const optsWrap = document.getElementById(`q${qId}-options`);
+      const fb = document.getElementById(`q${qId}-feedback`);
+      const card = document.getElementById(`quiz-card-${qId}`);
+      if (!optsWrap || !fb || !card) return;
+
+      const btns = optsWrap.querySelectorAll('.option-btn');
+      btns.forEach(b => {
+        b.classList.remove('selected-correct', 'selected-wrong');
+      });
+
+      if (!chosenOpt) {
+        fb.className = 'quiz-feedback';
+        fb.textContent = '';
+        card.classList.remove('answered-correct');
+        return;
+      }
+
+      const isRight = chosenOpt === QUIZ_ANSWERS[qId];
+      btns.forEach(b => {
+        if (b.dataset.opt === chosenOpt) {
+          b.classList.add(isRight ? 'selected-correct' : 'selected-wrong');
+        }
+      });
+
+      if (isRight) {
+        card.classList.add('answered-correct');
+        fb.className = 'quiz-feedback show is-correct';
+        fb.textContent = `Chính xác! Bảo An giỏi quá — Nhận +1 Ngôi sao hồng!`;
+      } else {
+        card.classList.remove('answered-correct');
+        fb.className = 'quiz-feedback show is-wrong';
+        fb.textContent = `Chưa đúng rồi, Bảo An xoay hình hoặc xem "Giải thích chi tiết" rồi chọn lại nhé!`;
+      }
+    }
+
+    function toggleExplain(qId) {
+      const box = document.getElementById(`q${qId}-explain`);
+      if (!box) return;
+      const isOpening = !box.classList.contains('open');
+      box.classList.toggle('open');
+      if (isOpening && quizModels[qId]) {
+        if (qId === 3) { quizModels[3].yaw = 0; quizModels[3].pitch = 1.48; }
+        else if (qId === 6) { quizModels[6].foldAngle = 90; quizModels[6].helper = true; }
+        else { quizModels[qId].helper = true; }
+        renderQuizCanvas(qId);
+      }
+    }
+
+    function filterQuizzes(level, btn) {
+      const cards = document.querySelectorAll('.quiz-card');
+      cards.forEach(c => {
+        if (level === 'all' || c.dataset.level === level) c.classList.remove('is-hidden');
+        else c.classList.add('is-hidden');
+      });
+      const parent = btn ? btn.parentElement : null;
+      if (parent) parent.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function handleResetAll(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Bấm thêm 1 lần nữa để làm lại`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i> Làm lại toàn bộ bài`;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i> Làm lại toàn bộ bài`;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      appState.answers = {};
+      for (let i = 1; i <= 10; i++) {
+        applyQuizUI(i, null);
+        const box = document.getElementById(`q${i}-explain`);
+        if (box) box.classList.remove('open');
+        if (quizModels[i]) resetQuizCamera(i);
+      }
+      resetSudokuBoard();
+      updateScoreboard();
+      updateEmailPreview();
+      saveState();
+      showToast(`Đã làm mới toàn bộ 10 bài tập cho Bảo An!`);
+    }
+
+    /* Sudoku Scratchpad */
+    function cycleSudokuCell(btn) {
+      if (!btn) return;
+      const key = `${btn.dataset.r}-${btn.dataset.c}`;
+      const curr = appState.sudokuGrid[key] || 0;
+      const next = (curr + 1) % 5; // 0 resets to blank or A/B
+      if (next === 0) {
+        delete appState.sudokuGrid[key];
+        btn.textContent = btn.dataset.label || '';
+      } else {
+        appState.sudokuGrid[key] = next;
+        btn.textContent = String(next);
+      }
+      saveState();
+    }
+
+    function resetSudokuBoard() {
+      appState.sudokuGrid = {};
+      const grid = document.getElementById('sudoku-grid');
+      if (grid) {
+        grid.querySelectorAll('button.sudoku-cell').forEach(btn => {
+          btn.textContent = btn.dataset.label || '';
+        });
+      }
+      saveState();
+    }
+
+    function restoreSudokuBoard() {
+      const grid = document.getElementById('sudoku-grid');
+      if (!grid) return;
+      grid.querySelectorAll('button.sudoku-cell').forEach(btn => {
+        const key = `${btn.dataset.r}-${btn.dataset.c}`;
+        const val = appState.sudokuGrid[key];
+        btn.textContent = val ? String(val) : (btn.dataset.label || '');
+      });
+    }
+
+    /* Scoreboard & Badges */
+    function updateScoreboard() {
+      let correctCount = 0;
+      for (let i = 1; i <= 10; i++) {
+        if (appState.answers[i] === QUIZ_ANSWERS[i]) correctCount++;
+      }
+
+      const b1 = correctCount >= 3;
+      const b2 = appState.answers[3] === QUIZ_ANSWERS[3] && appState.answers[5] === QUIZ_ANSWERS[5];
+      const b3 = appState.answers[6] === QUIZ_ANSWERS[6] && appState.answers[9] === QUIZ_ANSWERS[9];
+      const b4 = correctCount >= 8;
+      const unlocked = [b1, b2, b3, b4].filter(Boolean).length;
+
+      const setCard = (id, flag) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('unlocked', flag);
+      };
+      setCard('badge-1', b1);
+      setCard('badge-2', b2);
+      setCard('badge-3', b3);
+      setCard('badge-4', b4);
+
+      const elCorrect = document.getElementById('stat-correct');
+      const elStars = document.getElementById('stat-stars');
+      const elBadges = document.getElementById('stat-badges');
+      const elRank = document.getElementById('stat-rank-text');
+      const elFill = document.getElementById('progress-fill');
+      const elWrap = document.getElementById('progress-bar-wrap');
+
+      if (elCorrect) elCorrect.textContent = `${correctCount} / 10`;
+      if (elStars) elStars.textContent = `${correctCount} sao`;
+      if (elBadges) elBadges.textContent = `${unlocked} / 4`;
+      if (elFill) elFill.style.width = `${correctCount * 10}%`;
+      if (elWrap) elWrap.setAttribute('aria-valuenow', String(correctCount));
+
+      let rank = `Bé Tập Sự 3D`;
+      if (correctCount >= 9) rank = `Siêu Sao IKMC 2020`;
+      else if (correctCount >= 6) rank = `Nhà Thám Hiểm Tài Ba`;
+      else if (correctCount >= 3) rank = `Bạn Thân Của Mochi`;
+      if (elRank) elRank.textContent = `Cấp bậc: ${rank}`;
+    }
+
+    /* Email Report Builder */
+    function buildReportContent() {
+      let correctCount = 0;
+      const strong = [];
+      const review = [];
+      for (let i = 1; i <= 10; i++) {
+        if (appState.answers[i] === QUIZ_ANSWERS[i]) {
+          correctCount++;
+          strong.push(`Câu ${i}: ${QUIZ_TOPICS[i]}`);
+        } else {
+          review.push(`Câu ${i}: ${QUIZ_TOPICS[i]}`);
+        }
+      }
+      const bNames = [];
+      if (correctCount >= 3) bNames.push(`Nhà Thám Hiểm 3D`);
+      if (appState.answers[3] === QUIZ_ANSWERS[3] && appState.answers[5] === QUIZ_ANSWERS[5]) bNames.push(`Mắt Thần Quan Sát`);
+      if (appState.answers[6] === QUIZ_ANSWERS[6] && appState.answers[9] === QUIZ_ANSWERS[9]) bNames.push(`Bậc Thầy Gấp Hộp & Xúc Xắc`);
+      if (correctCount >= 8) bNames.push(`Siêu Sao IKMC 2020`);
+
+      const noteEl = document.getElementById('parent-note-input');
+      const note = noteEl ? noteEl.value.trim() : '';
+
+      let cheer = `Bảo An đã rất cố gắng! Ba mẹ hãy cùng bé bật chế độ X-Ray và mô hình Gấp Hộp 3D để ôn thêm nhé.`;
+      if (correctCount >= 8) {
+        cheer = `Xuất sắc tuyệt đối! Bảo An có khả năng tưởng tượng không gian 3D và tư duy logic IKMC cực kỳ nhạy bén!`;
+      } else if (correctCount >= 5) {
+        cheer = `Rất đáng khen! Bảo An đã nắm vững nhiều quy luật 3D, chỉ cần luyện thêm vài câu nâng cao là đạt Siêu sao IKMC!`;
+      }
+
+      const today = new Date().toLocaleDateString('vi-VN');
+      return `BÁO CÁO KẾT QUẢ HỌC TOÁN 3D & TƯ DUY LOGIC
+Học sinh: Ngô Bảo An (Sinh năm 2020)
+Ngày học: ${today}
+----------------------------------------
+• Điểm số đạt được: ${correctCount} / 10 câu đúng (${correctCount * 10}%)
+• Phần thưởng: ${correctCount} Ngôi sao hồng
+• Huy hiệu mở khóa: ${bNames.length ? bNames.join(', ') : 'Chưa mở khóa (hãy làm từ 3 câu đúng nhé!)'}
+
+Các dạng bài Bảo An làm tốt:
+${strong.length ? strong.map(s => '+ ' + s).join('\n') : '(Chưa có câu nào được chọn)'}
+
+Các dạng bài cần ôn thêm:
+${review.length ? review.map(r => '- ' + r).join('\n') : 'Không có — Bảo An đã hoàn thành đúng 100%!'}
+
+Lời động viên dành cho Bảo An:
+"${cheer}"
+${note ? '\nGhi chú của ba mẹ: ' + note : ''}
+`;
+    }
+
+    function updateEmailPreview() {
+      const emailInput = document.getElementById('parent-email-input');
+      const noteInput = document.getElementById('parent-note-input');
+      const preview = document.getElementById('email-report-preview');
+      const sendBtn = document.getElementById('send-email-btn');
+      const email = (emailInput && emailInput.value.trim()) ? emailInput.value.trim() : 'vungo79@gmail.com';
+      appState.parentEmail = email;
+      if (noteInput) appState.parentNote = noteInput.value;
+
+      const body = buildReportContent();
+      if (preview) preview.textContent = body;
+
+      let correctCount = 0;
+      for (let i = 1; i <= 10; i++) {
+        if (appState.answers[i] === QUIZ_ANSWERS[i]) correctCount++;
+      }
+      const subject = `[Toán 3D & Logic] Kết quả học tập của bé Ngô Bảo An (2020) - ${correctCount}/10 câu`;
+      if (sendBtn) {
+        sendBtn.setAttribute('href', `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+      }
+    }
+
+    function markEmailSent() {
+      const box = document.getElementById('email-status-msg');
+      const txt = document.getElementById('email-status-text');
+      const email = appState.parentEmail || 'vungo79@gmail.com';
+      if (txt) txt.textContent = `Đang mở ứng dụng Email gửi báo cáo tới ${email}. Nếu máy chưa cài Mail, ba mẹ bấm "Sao chép báo cáo" hoặc "Tải phiếu (.txt)" nhé!`;
+      if (box) box.classList.add('show');
+      saveState();
+    }
+
+    function copyReportText() {
+      const body = buildReportContent();
+      const box = document.getElementById('email-status-msg');
+      const txt = document.getElementById('email-status-text');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(body).then(() => {
+          if (txt) txt.textContent = `Đã sao chép toàn bộ báo cáo gửi ${appState.parentEmail || 'vungo79@gmail.com'}!`;
+          if (box) box.classList.add('show');
+        }).catch(() => fallbackCopy(body));
+      } else {
+        fallbackCopy(body);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      const box = document.getElementById('email-status-msg');
+      const txt = document.getElementById('email-status-text');
+      if (txt) txt.textContent = `Đã sao chép nội dung báo cáo để gửi tới ${appState.parentEmail || 'vungo79@gmail.com'}!`;
+      if (box) box.classList.add('show');
+    }
+
+    function downloadReportFile() {
+      const body = buildReportContent();
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: body,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'bao-cao-toan-3d-ngo-bao-an-2020.txt'
+        });
+      }
+      const box = document.getElementById('email-status-msg');
+      const txt = document.getElementById('email-status-text');
+      if (txt) txt.textContent = `Đã tải xuống phiếu kết quả của bé Ngô Bảo An!`;
+      if (box) box.classList.add('show');
+    }
+
+    /* ========================
+       9. STATE PERSISTENCE (notebookAppApi)
+       ======================== */
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            answers: appState.answers,
+            sudokuGrid: appState.sudokuGrid,
+            parentEmail: appState.parentEmail,
+            parentNote: appState.parentNote
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function initApp() {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+
+      // Restore saved state via notebookAppApi
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.answers) appState.answers = saved.answers;
+            if (saved.sudokuGrid) appState.sudokuGrid = saved.sudokuGrid;
+            if (saved.parentEmail) {
+              appState.parentEmail = saved.parentEmail;
+              const eIn = document.getElementById('parent-email-input');
+              if (eIn) eIn.value = saved.parentEmail;
+            }
+            if (saved.parentNote) {
+              appState.parentNote = saved.parentNote;
+              const nIn = document.getElementById('parent-note-input');
+              if (nIn) nIn.value = saved.parentNote;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Apply restored answers & sudoku
+      for (let i = 1; i <= 10; i++) {
+        if (appState.answers[i]) applyQuizUI(i, appState.answers[i]);
+      }
+      restoreSudokuBoard();
+      updateScoreboard();
+      updateEmailPreview();
+
+      // Initialize Labs
+      initLab1Three();
+      attachOrbit(document.getElementById('lab2-canvas-wrap'), lab2Cam, renderLab2);
+      renderLab2();
+      attachOrbit(document.getElementById('lab3-canvas-wrap'), lab3State, renderLab3);
+      renderLab3();
+      attachOrbit(document.getElementById('lab4-canvas-wrap'), lab4State, renderLab4);
+      renderLab4();
+
+      // Initialize Quiz 3D Canvases
+      for (let q = 1; q <= 9; q++) {
+        const wrap = document.getElementById(`q${q}-canvas-wrap`);
+        if (q !== 9) attachOrbit(wrap, quizModels[q], () => renderQuizCanvas(q));
+        renderQuizCanvas(q);
+      }
+
+      window.addEventListener('resize', () => {
+        renderLab1();
+        renderLab2();
+        renderLab3();
+        renderLab4();
+        for (let q = 1; q <= 9; q++) renderQuizCanvas(q);
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
